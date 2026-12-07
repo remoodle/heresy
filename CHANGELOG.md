@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/remoodle/heresy/compare/remoodle-v2.0.2...remoodle-v2.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **server:** treat unpublished My DU schedule weeks as empty ([65f9083](https://github.com/remoodle/heresy/commit/65f9083f59b66106f2f97fb07ee1e6808703b8d0))
+
 ## [2.0.2](https://github.com/remoodle/heresy/compare/remoodle-v2.0.1...remoodle-v2.0.2) (2026-10-25)
 
 
