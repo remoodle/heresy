@@ -5,7 +5,13 @@ import { config } from "../../config";
 import { decryptSecret, encryptSecret } from "../crypto";
 import { UserFacingError } from "../errors";
 import { logger } from "../logger";
-import { createMyDuClient, exchangeLoginCode, MY_DU_ORIGIN, MyDuConnectionError } from "./client";
+import {
+  createMyDuClient,
+  exchangeLoginCode,
+  MY_DU_ORIGIN,
+  MyDuConnectionError,
+  MyDuScheduleUnpublishedError,
+} from "./client";
 import { normalizeWeek } from "./schedule";
 import { studyYearOf, type MyDuPeriod } from "@heresy/shared/my-du/period";
 import {
@@ -217,15 +223,23 @@ export async function syncSchedule(userId: number) {
     const events: ScheduleItem[] = [];
 
     for (let week = 1; week <= setting.value; week++) {
-      const data = await get("/edu-process/classSchedule/student/me/search", {
-        filters: [
-          { id: "studyYear", value: String(row.studyYear) },
-          { id: "term", value: String(row.term) },
-          { id: "weekNumber", value: String(week) },
-        ],
-        start: 0,
-        size: 100,
-      });
+      let data;
+
+      try {
+        data = await get("/edu-process/classSchedule/student/me/search", {
+          filters: [
+            { id: "studyYear", value: String(row.studyYear) },
+            { id: "term", value: String(row.term) },
+            { id: "weekNumber", value: String(week) },
+          ],
+          start: 0,
+          size: 100,
+        });
+      } catch (error) {
+        // An unpublished week has no classes, e.g. after a student's courses are closed.
+        if (error instanceof MyDuScheduleUnpublishedError) continue;
+        throw error;
+      }
 
       events.push(...normalizeWeek(data, row, week));
     }

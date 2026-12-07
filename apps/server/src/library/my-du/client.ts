@@ -12,6 +12,14 @@ export class MyDuConnectionError extends Error {
   }
 }
 
+/** My DU answers a schedule search with 400 while a period's schedule is unpublished. */
+export class MyDuScheduleUnpublishedError extends Error {
+  constructor() {
+    super("My DU has not published this schedule yet.");
+    this.name = "MyDuScheduleUnpublishedError";
+  }
+}
+
 type ExternalLoginRequest = {
   provider: string;
   token: string;
@@ -108,6 +116,13 @@ export function createMyDuClient(
       credentials = parseMyDuResponse(credentialsSchema, await refreshed.json());
       await onCredentialsChanged(credentials);
       response = await request(path, credentials, body);
+    }
+
+    if (response.status === 400) {
+      const reply = await response.text();
+
+      // The only signal is the reply text (requested with lang=en).
+      if (/not been published/i.test(reply)) throw new MyDuScheduleUnpublishedError();
     }
 
     if (!response.ok) {
