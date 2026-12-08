@@ -57,10 +57,10 @@ export function mergeAdjacentCalendarEvents<
 
 function escapeText(value: string) {
   return value
-    .replaceAll("\\", "\\\\")
-    .replaceAll(/\r?\n/g, "\\n")
-    .replaceAll(";", "\\;")
-    .replaceAll(",", "\\,");
+    .replaceAll("\\", String.raw`\\`)
+    .replaceAll(/\r?\n/g, String.raw`\n`)
+    .replaceAll(";", String.raw`\;`)
+    .replaceAll(",", String.raw`\,`);
 }
 
 // RFC 5545 folds by UTF-8 octets, not JS string length.

@@ -36,6 +36,6 @@ describe("dated personal calendar exports", () => {
     for (const line of ics.split("\r\n")) {
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     }
-    expect(ics.replaceAll("\r\n ", "")).toContain("\\nInjected");
+    expect(ics.replaceAll("\r\n ", "")).toContain(String.raw`\nInjected`);
   });
 });
