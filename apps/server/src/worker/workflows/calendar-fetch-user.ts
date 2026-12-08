@@ -22,10 +22,10 @@ export const calendarFetchUser = hatchet.task<Input>({
         userId: input.userId,
         eventCount: events.length,
       });
-    } catch (err) {
+    } catch (error) {
       await ctx.logger.error("failed to fetch calendar, will use cached events", {
         extra: { userId: input.userId },
-        error: err instanceof Error ? err : new Error(String(err)),
+        error: error instanceof Error ? error : new Error(String(error)),
       });
     }
 

@@ -29,18 +29,18 @@ export class ServerError extends Error {
 export async function read<Response extends ClientResponse<unknown>>(request: Promise<Response>) {
   try {
     return await parseResponse(request);
-  } catch (cause) {
-    if (!(cause instanceof DetailedError)) {
-      throw cause;
+  } catch (error) {
+    if (!(error instanceof DetailedError)) {
+      throw error;
     }
 
-    const body = errorBody.safeParse(cause.detail?.data);
+    const body = errorBody.safeParse(error.detail?.data);
 
     throw new ServerError(
-      Number(cause.statusCode),
-      body.success ? body.data.message : cause.message,
+      Number(error.statusCode),
+      body.success ? body.data.message : error.message,
       {
-        cause,
+        cause: error,
       },
     );
   }

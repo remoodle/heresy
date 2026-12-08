@@ -32,11 +32,11 @@ export async function readApi<Response extends ClientResponse<unknown>>(
 ) {
   try {
     return await parseResponse(request);
-  } catch (cause) {
-    const body = cause instanceof DetailedError ? errorBody.safeParse(cause.detail?.data) : null;
+  } catch (error) {
+    const body = error instanceof DetailedError ? errorBody.safeParse(error.detail?.data) : null;
 
     throw new Error(body?.success ? body.data.message : "Could not reach Remoodle. Try again.", {
-      cause,
+      cause: error,
     });
   }
 }

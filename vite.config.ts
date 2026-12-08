@@ -71,7 +71,6 @@ export default defineConfig({
       "@nkzw/no-instanceof": "off",
       "unicorn/consistent-function-scoping": "off",
       "unicorn/prefer-top-level-await": "off",
-      "unicorn/catch-error-name": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "unicorn/prefer-at": "off",
       "typescript/no-unsafe-member-access": "off",
