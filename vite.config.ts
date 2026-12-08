@@ -64,13 +64,14 @@ export default defineConfig({
       // path) with `noUncheckedIndexedAccess`, which the server's own tsconfig leaves off.
       // Assertions this rule calls unnecessary there are required in the calendar build.
       "typescript/no-unnecessary-type-assertion": "off",
+      // Flags zod's `.catch()` schema fallback (used for search-param parsing) as a promise chain.
+      "unicorn/prefer-top-level-await": "off",
       // Temporarily off while adopting @cloudflare/oxlint-config; each rule is
       // re-enabled (or justified) in its own follow-up commit.
       "typescript/no-non-null-assertion": "off",
       "import/no-namespace": "off",
       "@nkzw/no-instanceof": "off",
       "unicorn/consistent-function-scoping": "off",
-      "unicorn/prefer-top-level-await": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "typescript/no-unsafe-member-access": "off",
       "react/set-state-in-effect": "off",
