@@ -43,7 +43,7 @@ export const durationToMs = (iso: string): number => {
 };
 
 const DURATION_UNITS = [
-  { minutes: 10080, long: "week", short: "w" },
+  { minutes: 10_080, long: "week", short: "w" },
   { minutes: 1440, long: "day", short: "d" },
   { minutes: 60, long: "hour", short: "h" },
 ] as const;

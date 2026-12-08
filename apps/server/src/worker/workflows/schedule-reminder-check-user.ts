@@ -66,7 +66,7 @@ export const scheduleReminderCheckUser = hatchet.task<Input>({
       const dateStr = almatyDateStr(startMs);
       const eventId = `sched:${item.id}:${dateStr}`;
 
-      return [{ item, startMs, eventId, minsUntil: Math.round((startMs - nowMs) / 60000) }];
+      return [{ item, startMs, eventId, minsUntil: Math.round((startMs - nowMs) / 60_000) }];
     });
 
     if (upcoming.length === 0) {
