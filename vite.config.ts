@@ -70,7 +70,6 @@ export default defineConfig({
       // re-enabled (or justified) in its own follow-up commit.
       "typescript/no-non-null-assertion": "off",
       "@nkzw/no-instanceof": "off",
-      "typescript/only-throw-error": "off",
     },
     overrides: [
       {
@@ -84,8 +83,11 @@ export default defineConfig({
         files: ["**/*.{test,spec}.{ts,tsx}"],
         rules: { "unicorn/consistent-function-scoping": "off" },
       },
-      // The preset re-enables this for TypeScript files; temporarily off too.
-      { files: ["**/*.{ts,tsx,mts,cts}"], rules: { "typescript/only-throw-error": "off" } },
+      {
+        // TanStack Router control flow throws `redirect()` / `notFound()` objects by design.
+        files: ["apps/calendar/src/routes/**"],
+        rules: { "typescript/only-throw-error": "off" },
+      },
     ],
     options: {
       typeAware: true,
