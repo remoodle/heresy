@@ -5,7 +5,7 @@ export function extractRoomCode(location: string): string | null {
 }
 
 export function sanitizeRoomFilename(room: string): string {
-  return room.replace(/[/\\?%*:|"<>.\s]/g, "-");
+  return room.replaceAll(/[/\\?%*:|"<>.\s]/g, "-");
 }
 
 export function getUniqueRooms(

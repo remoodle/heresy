@@ -65,7 +65,6 @@ export default defineConfig({
       curly: "off",
       "typescript/no-non-null-assertion": "off",
       "import/no-namespace": "off",
-      "unicorn/prefer-string-replace-all": "off",
       "typescript/no-unnecessary-type-assertion": "off",
       "@nkzw/no-instanceof": "off",
       "unicorn/consistent-function-scoping": "off",

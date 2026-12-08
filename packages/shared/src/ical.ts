@@ -55,10 +55,10 @@ export function mergeAdjacentCalendarEvents<
 
 function escapeText(value: string) {
   return value
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,");
+    .replaceAll("\\", "\\\\")
+    .replaceAll(/\r?\n/g, "\\n")
+    .replaceAll(";", "\\;")
+    .replaceAll(",", "\\,");
 }
 
 // RFC 5545 folds by UTF-8 octets, not JS string length.
@@ -114,12 +114,12 @@ export function generateCalendarEventsIcal(
   const timestamp = (value: string) =>
     new Date(value.replace(" ", "T") + "+05:00")
       .toISOString()
-      .replace(/[-:]/g, "")
+      .replaceAll(/[-:]/g, "")
       .replace(/\.\d{3}Z$/, "Z");
 
   const stamp = new Date()
     .toISOString()
-    .replace(/[-:]/g, "")
+    .replaceAll(/[-:]/g, "")
     .replace(/\.\d{3}Z$/, "Z");
 
   for (const event of events) {
@@ -138,10 +138,10 @@ export function generateCalendarEventsIcal(
       `UID:${escapeText(String(event.id))}@calendar.remoodle.app`,
       `DTSTAMP:${stamp}`,
       event.allDay
-        ? `DTSTART;VALUE=DATE:${event.start.replace(/-/g, "")}`
+        ? `DTSTART;VALUE=DATE:${event.start.replaceAll("-", "")}`
         : `DTSTART:${timestamp(event.start)}`,
       event.allDay
-        ? `DTEND;VALUE=DATE:${(event.end ?? event.start).replace(/-/g, "")}`
+        ? `DTEND;VALUE=DATE:${(event.end ?? event.start).replaceAll("-", "")}`
         : `DTEND:${timestamp(event.end ?? event.start)}`,
       `SUMMARY:${escapeText(event.title)}`,
       `DESCRIPTION:${escapeText(event.description)}`,
