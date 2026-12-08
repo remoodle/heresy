@@ -31,7 +31,7 @@ export function weekDays(date: Temporal.PlainDate) {
 export function monthWeeks(date: Temporal.PlainDate) {
   const first = date.with({ day: 1 });
   const last = date.with({ day: date.daysInMonth });
-  const weeks: Temporal.PlainDate[][] = [];
+  const weeks: Array<Array<Temporal.PlainDate>> = [];
 
   for (
     let monday = startOfWeek(first);
@@ -77,7 +77,7 @@ export function compareEvents(a: CalendarEvent, b: CalendarEvent) {
   );
 }
 
-export function eventsOn(events: CalendarEvent[], day: Temporal.PlainDate) {
+export function eventsOn(events: Array<CalendarEvent>, day: Temporal.PlainDate) {
   return events.filter((event) => occursOn(event, day)).sort(compareEvents);
 }
 
@@ -106,13 +106,16 @@ export type PositionedEvent = {
  * Lays out one day's timed events: overlapping events share the width in columns, each cluster
  * of overlaps sized independently. Returned positions are in minutes from the grid start.
  */
-export function layoutDay(events: CalendarEvent[], day: Temporal.PlainDate): PositionedEvent[] {
+export function layoutDay(
+  events: Array<CalendarEvent>,
+  day: Temporal.PlainDate,
+): Array<PositionedEvent> {
   const timed = events
     .filter((event) => !event.dateRow && occursOn(event, day))
     .sort(compareEvents);
 
-  const positioned: PositionedEvent[] = [];
-  let cluster: PositionedEvent[] = [];
+  const positioned: Array<PositionedEvent> = [];
+  let cluster: Array<PositionedEvent> = [];
   let clusterEnd = -1;
 
   const closeCluster = () => {

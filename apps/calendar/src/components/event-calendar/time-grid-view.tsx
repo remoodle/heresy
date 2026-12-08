@@ -30,8 +30,8 @@ export function TimeGridView({
   events,
   now: pinnedNow,
 }: {
-  days: Temporal.PlainDate[];
-  events: CalendarEvent[];
+  days: Array<Temporal.PlainDate>;
+  events: Array<CalendarEvent>;
   now?: Temporal.PlainDateTime;
 }) {
   const liveNow = useNow();

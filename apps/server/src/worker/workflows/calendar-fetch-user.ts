@@ -7,7 +7,7 @@ type Input = {
   userId: number;
   telegramId: number;
   moodleCalendarUrl: string;
-  thresholds: string[];
+  thresholds: Array<string>;
 };
 
 export const calendarFetchUser = hatchet.task<Input>({

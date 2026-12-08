@@ -40,7 +40,7 @@ export function classifyScheduleItem(item: Pick<ScheduleItem, "type" | "isOnline
   return item.isOnline ? "online class" : "class";
 }
 
-export function buildClassBreakdown(items: Pick<ScheduleItem, "type" | "isOnline">[]): string {
+export function buildClassBreakdown(items: Array<Pick<ScheduleItem, "type" | "isOnline">>): string {
   const counts = new Map<ClassKind, number>();
 
   for (const item of items) {
@@ -74,8 +74,8 @@ function formatScheduleItem(item: ScheduleItem): string {
   });
 }
 
-function formatDays(items: ScheduleItem[], dayNames: string[]): string[] {
-  const sections: string[] = [];
+function formatDays(items: Array<ScheduleItem>, dayNames: Array<string>): Array<string> {
+  const sections: Array<string> = [];
 
   for (const dayName of dayNames) {
     const dayItems = getScheduleForDay(items, dayName);
@@ -90,7 +90,7 @@ function formatDays(items: ScheduleItem[], dayNames: string[]): string[] {
   return sections;
 }
 
-export function buildTodayScheduleMessage(items: ScheduleItem[], date: Date): string {
+export function buildTodayScheduleMessage(items: Array<ScheduleItem>, date: Date): string {
   const dayItems = getScheduleForDay(items, getDayName(date));
 
   const dateStr = date.toLocaleDateString("en-GB", {
@@ -100,7 +100,7 @@ export function buildTodayScheduleMessage(items: ScheduleItem[], date: Date): st
     timeZone: "Asia/Almaty",
   });
 
-  const parts: string[] = [
+  const parts: Array<string> = [
     bold(m.schedule_header()),
     "",
     bold(m.schedule_today_label({ date: dateStr })),
@@ -119,7 +119,7 @@ export function buildTodayScheduleMessage(items: ScheduleItem[], date: Date): st
   return parts.join("\n").trim();
 }
 
-export function buildWeeklyScheduleMessage(items: ScheduleItem[], date: Date): string {
+export function buildWeeklyScheduleMessage(items: Array<ScheduleItem>, date: Date): string {
   const sections = formatDays(items, getRemainingDaysOfWeek(date));
   const header = `${bold(m.schedule_header())}\n\n${bold(m.schedule_this_week())}`;
 
@@ -130,7 +130,7 @@ export function buildWeeklyScheduleMessage(items: ScheduleItem[], date: Date): s
   return `${header}\n${sections.join("\n\n")}`;
 }
 
-export function buildNextWeekScheduleMessage(items: ScheduleItem[]): string {
+export function buildNextWeekScheduleMessage(items: Array<ScheduleItem>): string {
   const sections = formatDays(items, WEEK_DAY_ORDER);
   const header = `${bold(m.schedule_header())}\n\n${bold(m.schedule_next_week())}`;
 
@@ -141,7 +141,10 @@ export function buildNextWeekScheduleMessage(items: ScheduleItem[]): string {
   return `${header}\n${sections.join("\n\n")}`;
 }
 
-export function buildClassReminderMessage(items: ScheduleItem[], minutesUntil: number): string {
+export function buildClassReminderMessage(
+  items: Array<ScheduleItem>,
+  minutesUntil: number,
+): string {
   const lines = items.map((item) => {
     const startTime = item.start.split(" ")[1] ?? item.start;
     const endTime = item.end.split(" ")[1] ?? item.end;

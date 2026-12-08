@@ -9,7 +9,7 @@ beforeEach(() => {
 
 describe("deadline reminders", () => {
   test("formats reminder messages in due order", () => {
-    const events: DeadlineEvent[] = [
+    const events: Array<DeadlineEvent> = [
       {
         uid: "event-1",
         summary: "Assignment 1 is due",

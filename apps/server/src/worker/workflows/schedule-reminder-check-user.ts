@@ -13,7 +13,7 @@ import { telegramNotify } from "../telegram-notify";
 type Input = {
   userId: number;
   telegramId: number;
-  excludedCourses: string[];
+  excludedCourses: Array<string>;
   scheduleFilters: ScheduleFilters | null;
   scheduleReminderOffset: string;
 };

@@ -59,7 +59,7 @@ export function EventCalendar({
 }: {
   view: CalendarView;
   date: Temporal.PlainDate;
-  events: CalendarEvent[];
+  events: Array<CalendarEvent>;
   onNavigate: (next: Navigation) => void;
   // Toolbar controls owned by the page, such as the sidebar trigger.
   leading?: ReactNode;

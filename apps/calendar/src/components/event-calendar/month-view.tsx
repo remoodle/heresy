@@ -9,7 +9,13 @@ import { EventItem } from "./event-item";
 // A month cell shows this many entries before collapsing the rest into "+n more".
 const VISIBLE_PER_DAY = 3;
 
-export function MonthView({ date, events }: { date: Temporal.PlainDate; events: CalendarEvent[] }) {
+export function MonthView({
+  date,
+  events,
+}: {
+  date: Temporal.PlainDate;
+  events: Array<CalendarEvent>;
+}) {
   const today = useNow().toPlainDate();
   const weeks = monthWeeks(date);
 

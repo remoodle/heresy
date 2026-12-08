@@ -20,7 +20,7 @@ export const composer = new Composer<Context>();
 
 const feature = composer.chatType("private");
 
-async function getUserCourses(telegramId: number): Promise<string[]> {
+async function getUserCourses(telegramId: number): Promise<Array<string>> {
   const items = await fetchSchedule(telegramId);
   const names = items.map((i) => i.courseName).filter(Boolean);
 
@@ -28,7 +28,7 @@ async function getUserCourses(telegramId: number): Promise<string[]> {
 }
 
 // Course names are long, so each course gets a full-width row that opens its own screen.
-function buildCoursesKeyboard(courses: string[], excluded: string[]) {
+function buildCoursesKeyboard(courses: Array<string>, excluded: Array<string>) {
   const keyboard = new InlineKeyboard();
 
   courses.forEach((course, i) => {
@@ -88,7 +88,7 @@ function withCoursesHeader(body: string) {
   return `${bold(m.courses_header())}\n\n${body}`;
 }
 
-function buildCoursesMessage(courses: string[], excluded: string[]): string {
+function buildCoursesMessage(courses: Array<string>, excluded: Array<string>): string {
   if (courses.length === 0) {
     return withCoursesHeader(m.courses_empty());
   }
@@ -120,7 +120,7 @@ feature.command("courses", async (ctx) => {
     return;
   }
 
-  let courses: string[];
+  let courses: Array<string>;
 
   try {
     courses = await getUserCourses(ctx.from.id);
@@ -157,7 +157,7 @@ feature.callbackQuery(coursesCallback.filter(), async (ctx) => {
     return;
   }
 
-  let courses: string[];
+  let courses: Array<string>;
 
   try {
     courses = await getUserCourses(ctx.from.id);
@@ -191,7 +191,7 @@ feature.callbackQuery(toggleCourseCallback.filter(), async (ctx) => {
     return;
   }
 
-  let courses: string[];
+  let courses: Array<string>;
 
   try {
     courses = await getUserCourses(ctx.from.id);

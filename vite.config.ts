@@ -62,7 +62,6 @@ export default defineConfig({
       "oxc/no-accumulating-spread": "error",
       // Temporarily off while adopting @cloudflare/oxlint-config; each rule is
       // re-enabled (or justified) in its own follow-up commit.
-      "typescript/array-type": "off",
       curly: "off",
       "import/consistent-type-specifier-style": "off",
       "typescript/no-non-null-assertion": "off",

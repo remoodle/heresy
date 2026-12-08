@@ -9,7 +9,7 @@ const COLUMN = 224;
 
 const FONT = '"Hanken Grotesk Variable", system-ui, sans-serif';
 
-export function imageDays(events: CalendarEvent[], week: Temporal.PlainDate) {
+export function imageDays(events: Array<CalendarEvent>, week: Temporal.PlainDate) {
   return weekDays(week).map((date) => ({ date, events: eventsOn(events, date) }));
 }
 
@@ -25,7 +25,7 @@ function timeText(event: CalendarEvent) {
  */
 export function drawScheduleImage(
   canvas: HTMLCanvasElement,
-  events: CalendarEvent[],
+  events: Array<CalendarEvent>,
   week: Temporal.PlainDate,
 ) {
   const context = canvas.getContext("2d");
@@ -38,7 +38,7 @@ export function drawScheduleImage(
 
   const wrap = (text: string, size: number, weight: number) => {
     context.font = `${weight} ${size}px ${FONT}`;
-    const lines: string[] = [];
+    const lines: Array<string> = [];
     let line = "";
 
     for (const word of text.trim().split(/\s+/)) {

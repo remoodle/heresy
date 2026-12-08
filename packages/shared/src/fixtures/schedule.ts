@@ -1,6 +1,6 @@
 import type { ScheduleItem } from "../schedule/items";
 
-export const sampleItems: ScheduleItem[] = [
+export const sampleItems: Array<ScheduleItem> = [
   {
     id: "1",
     start: "Saturday 15:00",
@@ -36,7 +36,7 @@ export const sampleItems: ScheduleItem[] = [
   },
 ];
 
-export const weeklyItems: ScheduleItem[] = [
+export const weeklyItems: Array<ScheduleItem> = [
   {
     id: "m1",
     start: "Monday 20:00",

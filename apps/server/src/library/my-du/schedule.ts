@@ -8,7 +8,7 @@ export function normalizeWeek(
   value: Parameters<typeof parseMyDuResponse>[1],
   settings: ScheduleSettings,
   week: number,
-): ScheduleItem[] {
+): Array<ScheduleItem> {
   const data = parseMyDuResponse(scheduleWeekSchema, value);
 
   if (
@@ -24,7 +24,7 @@ export function normalizeWeek(
   return data.slots.flatMap((slot) => {
     const date = monday.add({ days: slot.weekDay.id - 1 }).toString();
 
-    return slot.items.flatMap((item): ScheduleItem[] => {
+    return slot.items.flatMap((item): Array<ScheduleItem> => {
       if (item.uid === null) return [];
 
       const match = item.classTime.title.match(/^(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})$/);

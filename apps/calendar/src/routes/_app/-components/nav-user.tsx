@@ -28,7 +28,7 @@ const themes = [
   ["system", "Match system"],
   ["light", "Light"],
   ["dark", "Dark"],
-] as const satisfies [ThemePreference, string][];
+] as const satisfies Array<[ThemePreference, string]>;
 
 export function NavUser() {
   const { user } = useRouteContext({ from: "/_app" });

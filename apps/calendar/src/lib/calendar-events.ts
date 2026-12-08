@@ -19,7 +19,7 @@ export type CalendarEvent = {
   // The deadline time shown in a date-row entry, e.g. "23:59".
   deadline: string | null;
   location: string;
-  details: string[];
+  details: Array<string>;
 };
 
 // "2026-09-07 09:00" and "2026-09-07T09:00:00" both parse.
@@ -27,7 +27,7 @@ function wallClock(value: string) {
   return Temporal.PlainDateTime.from(value.replace(" ", "T"));
 }
 
-export function scheduleEvents(items: ScheduleItem[]): CalendarEvent[] {
+export function scheduleEvents(items: Array<ScheduleItem>): Array<CalendarEvent> {
   return items.map((item) => ({
     id: `my-du-${item.id}`,
     kind: item.type === "lecture" ? "lecture" : item.isOnline ? "online" : "practice",
@@ -47,7 +47,7 @@ const moodleKindToEventKind = {
   attendance: "attendance",
 } as const satisfies Record<MoodleEvent["kind"], EventKind>;
 
-export function moodleEvents(events: MoodleEvent[]): CalendarEvent[] {
+export function moodleEvents(events: Array<MoodleEvent>): Array<CalendarEvent> {
   return events.map((event) => {
     // A deadline has no duration; an invisible sliver in the time grid helps nobody.
     const point = !event.allDay && event.start === event.end;

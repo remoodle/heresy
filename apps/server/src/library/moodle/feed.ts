@@ -45,7 +45,7 @@ function localTime(time: ICAL.Time, tzid?: string) {
     .toString();
 }
 
-export function parseMoodleFeed(text: string): MoodleEvent[] {
+export function parseMoodleFeed(text: string): Array<MoodleEvent> {
   if (!text.trimStart().startsWith("BEGIN:VCALENDAR") || !text.trimEnd().endsWith("END:VCALENDAR"))
     throw new Error("Moodle did not return a calendar. Generate a new export URL.");
   const calendar = new ICAL.Component(ICAL.parse(text));

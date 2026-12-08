@@ -8,9 +8,11 @@ export function sanitizeRoomFilename(room: string): string {
   return room.replace(/[/\\?%*:|"<>.\s]/g, "-");
 }
 
-export function getUniqueRooms(items: { isOnline: boolean; location: string }[]): string[] {
+export function getUniqueRooms(
+  items: Array<{ isOnline: boolean; location: string }>,
+): Array<string> {
   const seen = new Set<string>();
-  const rooms: string[] = [];
+  const rooms: Array<string> = [];
 
   for (const item of items) {
     if (!item.isOnline) {

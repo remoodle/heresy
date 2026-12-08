@@ -20,7 +20,10 @@ export function createSentNotificationsRepository(db: DB) {
     return !!row;
   }
 
-  async function record(userId: number, notifications: { eventId: string; triggeredAt: Date }[]) {
+  async function record(
+    userId: number,
+    notifications: Array<{ eventId: string; triggeredAt: Date }>,
+  ) {
     if (notifications.length === 0) return;
     await db
       .insert(sentNotifications)

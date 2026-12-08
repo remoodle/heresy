@@ -115,7 +115,7 @@ function CalendarToggle({
   onToggle,
   children,
 }: {
-  kinds: EventKind[];
+  kinds: Array<EventKind>;
   visible: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -219,7 +219,7 @@ const courseKinds = [
   ["practice", "Practice"],
   ["online", "Online"],
   ["offline", "In person"],
-] as const satisfies [keyof CourseScheduleFilter, string][];
+] as const satisfies Array<[keyof CourseScheduleFilter, string]>;
 
 function CoursesGroup() {
   const { courses } = useCalendarEvents();

@@ -23,7 +23,7 @@ export function createMyDuRepository(db: DB) {
     return row;
   }
 
-  async function findSchedule(userId: number): Promise<ScheduleItem[]> {
+  async function findSchedule(userId: number): Promise<Array<ScheduleItem>> {
     const [row] = await db
       .select({ events: myDuConnections.events })
       .from(myDuConnections)
@@ -114,7 +114,7 @@ export function createMyDuRepository(db: DB) {
     await db.update(myDuConnections).set({ credentials }).where(leased(userId, leaseUntil));
   }
 
-  async function saveSchedule(userId: number, leaseUntil: number, events: ScheduleItem[]) {
+  async function saveSchedule(userId: number, leaseUntil: number, events: Array<ScheduleItem>) {
     await db
       .update(myDuConnections)
       .set({ events, lastSyncedAt: new Date(), syncError: null })

@@ -36,7 +36,7 @@ type ScheduleView = "today" | "week" | "next_week";
 async function fetchScheduleMessage(
   { telegramId, excludedCourses, scheduleFilters: filters }: Account,
   view: ScheduleView,
-): Promise<{ message: string; rooms: string[]; hasThisWeek: boolean }> {
+): Promise<{ message: string; rooms: Array<string>; hasThisWeek: boolean }> {
   const rawItems = await fetchSchedule(telegramId);
   const now = new Date();
   const items = toWeeklySchedule(rawItems, now, view === "next_week" ? 1 : 0);
@@ -67,7 +67,7 @@ async function fetchScheduleMessage(
   return { message, rooms, hasThisWeek };
 }
 
-function buildScheduleKeyboard(view: ScheduleView, rooms: string[], hasThisWeek: boolean) {
+function buildScheduleKeyboard(view: ScheduleView, rooms: Array<string>, hasThisWeek: boolean) {
   const keyboard = new InlineKeyboard();
 
   if (view === "today") {
@@ -127,7 +127,7 @@ async function replyWithScheduleView(ctx: Context, view: ScheduleView) {
 
   await ctx.replyWithChatAction("typing");
 
-  let result: { message: string; rooms: string[]; hasThisWeek: boolean };
+  let result: { message: string; rooms: Array<string>; hasThisWeek: boolean };
 
   try {
     result = await fetchScheduleMessage(account, view);
@@ -171,7 +171,7 @@ feature.callbackQuery(scheduleCallback.filter(), async (ctx) => {
 
   await ctx.answerCallbackQuery();
 
-  let result: { message: string; rooms: string[]; hasThisWeek: boolean };
+  let result: { message: string; rooms: Array<string>; hasThisWeek: boolean };
 
   try {
     result = await fetchScheduleMessage(account, "today");
@@ -217,7 +217,7 @@ feature.callbackQuery(scheduleViewCallback.filter(), async (ctx) => {
 
   await ctx.answerCallbackQuery();
 
-  let result: { message: string; rooms: string[]; hasThisWeek: boolean };
+  let result: { message: string; rooms: Array<string>; hasThisWeek: boolean };
 
   try {
     result = await fetchScheduleMessage(account, view);

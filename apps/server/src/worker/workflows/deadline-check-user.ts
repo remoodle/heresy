@@ -6,7 +6,7 @@ import { deadlineNotifyUser } from "./deadline-notify-user";
 type Input = {
   userId: number;
   telegramId: number;
-  thresholds: string[];
+  thresholds: Array<string>;
 };
 
 export const deadlineCheckUser = hatchet.task<Input>({

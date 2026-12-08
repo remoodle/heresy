@@ -16,8 +16,8 @@ export const TELEGRAM_RATE_LIMIT_KEY = "telegram-global";
 export type TelegramNotification = {
   chatId: number;
   notification:
-    | { kind: "deadlines"; events: DeadlineEvent[] }
-    | { kind: "classes"; minutesUntil: number; items: ScheduleItem[] }
+    | { kind: "deadlines"; events: Array<DeadlineEvent> }
+    | { kind: "classes"; minutesUntil: number; items: Array<ScheduleItem> }
     // Today's classes, from `toWeeklySchedule`.
-    | { kind: "digest"; items: ScheduleItem[] };
+    | { kind: "digest"; items: Array<ScheduleItem> };
 };

@@ -12,7 +12,7 @@ const feature = composer.chatType(["private", "group", "supergroup"]);
 
 async function fetchDeadlinesMessage(
   telegramId: number,
-  excludedCourses: string[],
+  excludedCourses: Array<string>,
   daysLimit?: number,
 ) {
   const events = await fetchDeadlines(telegramId);

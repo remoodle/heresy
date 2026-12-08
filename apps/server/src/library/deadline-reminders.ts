@@ -12,11 +12,11 @@ export type ExistingReminder = {
 };
 
 export function trackDeadlineReminders(
-  thresholds: string[],
-  events: DeadlineEvent[],
-  existing: ExistingReminder[],
-): PendingReminder[] {
-  const pending: PendingReminder[] = [];
+  thresholds: Array<string>,
+  events: Array<DeadlineEvent>,
+  existing: Array<ExistingReminder>,
+): Array<PendingReminder> {
+  const pending: Array<PendingReminder> = [];
   const nowMs = Date.now();
   const thresholdsMs = thresholds.map(durationToMs).sort((a, b) => a - b);
 

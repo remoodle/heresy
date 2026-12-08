@@ -220,7 +220,7 @@ export async function syncSchedule(userId: number) {
       ),
     );
 
-    const events: ScheduleItem[] = [];
+    const events: Array<ScheduleItem> = [];
 
     for (let week = 1; week <= setting.value; week++) {
       let data;

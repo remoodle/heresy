@@ -10,14 +10,14 @@ export const users = sqliteTable("users", {
   name: text("name"),
   username: text("username"),
   thresholds: text("thresholds", { mode: "json" })
-    .$type<string[]>()
+    .$type<Array<string>>()
     .notNull()
     .default(["P1D", "PT3H"]),
   moodleCalendarUrl: text("moodle_calendar_url"),
   deadlinesEnabled: integer("deadlines_enabled", { mode: "boolean" }).notNull().default(true),
   scheduleEnabled: integer("schedule_enabled", { mode: "boolean" }).notNull().default(false),
   excludedCourses: text("excluded_courses", { mode: "json" })
-    .$type<string[]>()
+    .$type<Array<string>>()
     .notNull()
     .default([]),
   scheduleFilters: text("schedule_filters", { mode: "json" })
@@ -28,7 +28,7 @@ export const users = sqliteTable("users", {
   digestEnabled: integer("digest_enabled", { mode: "boolean" }).notNull().default(false),
   digestTime: text("digest_time").notNull().default("08:00"),
   digestWeekdays: text("digest_weekdays", { mode: "json" })
-    .$type<number[]>()
+    .$type<Array<number>>()
     .notNull()
     .default([1, 2, 3, 4, 5, 6, 0]),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
@@ -110,7 +110,7 @@ export const myDuConnections = sqliteTable("my_du_connections", {
   studyYear: integer("study_year").notNull(),
   term: integer("term").$type<MyDuTerm>().notNull(),
   firstWeekStart: text("first_week_start").notNull(),
-  events: text("events", { mode: "json" }).$type<ScheduleItem[]>().notNull().default([]),
+  events: text("events", { mode: "json" }).$type<Array<ScheduleItem>>().notNull().default([]),
   lastSyncedAt: integer("last_synced_at", { mode: "timestamp_ms" }),
   lastAttemptAt: integer("last_attempt_at", { mode: "timestamp_ms" }),
   syncError: text("sync_error"),

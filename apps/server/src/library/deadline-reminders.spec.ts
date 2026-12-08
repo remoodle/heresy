@@ -9,7 +9,7 @@ beforeEach(() => {
 
 describe("deadline reminders", () => {
   test("tracks reminders once the next threshold is reached", () => {
-    const events: DeadlineEvent[] = [
+    const events: Array<DeadlineEvent> = [
       {
         uid: "event-1",
         summary: "Assignment 1 is due",
@@ -35,7 +35,7 @@ describe("deadline reminders", () => {
   });
 
   test("does not create reminders before any threshold starts", () => {
-    const events: DeadlineEvent[] = [
+    const events: Array<DeadlineEvent> = [
       {
         uid: "event-1",
         summary: "Assignment 1 is due",
@@ -50,7 +50,7 @@ describe("deadline reminders", () => {
   });
 
   test("does not recreate reminders already sent for the active threshold window", () => {
-    const events: DeadlineEvent[] = [
+    const events: Array<DeadlineEvent> = [
       {
         uid: "event-1",
         summary: "Assignment 1 is due",

@@ -96,7 +96,7 @@ function classRemindersValue(user: Account) {
   return m.class_reminders_before({ duration: formatDuration(user.scheduleReminderOffset) });
 }
 
-function digestDaysLabel(weekdays: number[]) {
+function digestDaysLabel(weekdays: Array<number>) {
   if (weekdays.length === DIGEST_WEEKDAYS.length) {
     return m.digest_every_day();
   }

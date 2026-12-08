@@ -11,8 +11,8 @@ type Reminder = {
 type Input = {
   chatId: number;
   userId: number;
-  events: DeadlineEvent[];
-  reminders: Reminder[];
+  events: Array<DeadlineEvent>;
+  reminders: Array<Reminder>;
 };
 
 export const deadlineNotifyUser = hatchet.task<Input>({

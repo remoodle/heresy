@@ -23,8 +23,8 @@ export function mergeAdjacentCalendarEvents<
     location?: string;
     calendarId?: string;
   },
->(events: T[]): T[] {
-  const result: T[] = [];
+>(events: Array<T>): Array<T> {
+  const result: Array<T> = [];
 
   for (const event of [...events].sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""))) {
     const previous = result[result.length - 1];
@@ -63,7 +63,7 @@ function escapeText(value: string) {
 
 // RFC 5545 folds by UTF-8 octets, not JS string length.
 function fold(line: string) {
-  const lines: string[] = [];
+  const lines: Array<string> = [];
   let part = "";
   let size = 0;
 
@@ -85,7 +85,7 @@ function fold(line: string) {
   return lines.join("\r\n");
 }
 
-export function scheduleToCalendarEvents(items: ScheduleItem[]): IcalCalendarEvent[] {
+export function scheduleToCalendarEvents(items: Array<ScheduleItem>): Array<IcalCalendarEvent> {
   return items.map((item) => ({
     id: item.id,
     title: item.courseName,
@@ -97,7 +97,7 @@ export function scheduleToCalendarEvents(items: ScheduleItem[]): IcalCalendarEve
 }
 
 export function generateCalendarEventsIcal(
-  events: IcalCalendarEvent[],
+  events: Array<IcalCalendarEvent>,
   rangeStart?: Date | string,
   rangeEnd?: Date | string,
 ) {
