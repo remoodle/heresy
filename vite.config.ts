@@ -72,7 +72,6 @@ export default defineConfig({
       "import/no-namespace": "off",
       "@nkzw/no-instanceof": "off",
       "typescript/no-unsafe-type-assertion": "off",
-      "react/set-state-in-effect": "off",
       "typescript/only-throw-error": "off",
       "react-hooks/exhaustive-deps": "off",
     },

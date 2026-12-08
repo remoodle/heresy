@@ -307,8 +307,10 @@ function ImageExport() {
       return;
     }
 
+    // The error reflects the outcome of drawing to the canvas, an external system.
     try {
       drawScheduleImage(canvas.current, events, week);
+      // oxlint-disable-next-line react/set-state-in-effect
       setError("");
     } catch {
       setError("Could not create the image. Try again.");
