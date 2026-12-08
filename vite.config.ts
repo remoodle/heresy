@@ -79,7 +79,6 @@ export default defineConfig({
       "typescript/use-unknown-in-catch-callback-variable": "off",
       "react-hooks/exhaustive-deps": "off",
       "react/button-has-type": "off",
-      eqeqeq: "off",
       "unicorn/text-encoding-identifier-case": "off",
       "typescript/no-unsafe-assignment": "off",
     },
