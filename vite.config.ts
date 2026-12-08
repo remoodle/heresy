@@ -76,7 +76,6 @@ export default defineConfig({
       "react/set-state-in-effect": "off",
       "typescript/only-throw-error": "off",
       "typescript/no-unsafe-argument": "off",
-      "typescript/use-unknown-in-catch-callback-variable": "off",
       "react-hooks/exhaustive-deps": "off",
       "react/button-has-type": "off",
       "typescript/no-unsafe-assignment": "off",
