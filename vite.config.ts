@@ -69,12 +69,16 @@ export default defineConfig({
       // Temporarily off while adopting @cloudflare/oxlint-config; each rule is
       // re-enabled (or justified) in its own follow-up commit.
       "typescript/no-non-null-assertion": "off",
-      "import/no-namespace": "off",
       "@nkzw/no-instanceof": "off",
-      "typescript/no-unsafe-type-assertion": "off",
       "typescript/only-throw-error": "off",
     },
     overrides: [
+      {
+        // shadcn primitives keep their upstream shape (`import * as React`, Radix namespaces,
+        // CSS custom properties cast to `React.CSSProperties`) so `shadcn add` diffs stay clean.
+        files: ["apps/calendar/src/components/ui/**"],
+        rules: { "import/no-namespace": "off", "typescript/no-unsafe-type-assertion": "off" },
+      },
       {
         // Test-local factories stay next to the cases that use them.
         files: ["**/*.{test,spec}.{ts,tsx}"],
