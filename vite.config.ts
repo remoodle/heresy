@@ -66,9 +66,11 @@ export default defineConfig({
       "typescript/no-unnecessary-type-assertion": "off",
       // Flags zod's `.catch()` schema fallback (used for search-param parsing) as a promise chain.
       "unicorn/prefer-top-level-await": "off",
-      // Temporarily off while adopting @cloudflare/oxlint-config; each rule is
-      // re-enabled (or justified) in its own follow-up commit.
+      // `!` marks invariants `noUncheckedIndexedAccess` can't see (regex groups, split parts,
+      // non-empty week arrays, freshly inserted rows); guards there would be dead branches.
       "typescript/no-non-null-assertion": "off",
+      // `instanceof` is the correct narrowing for DOM nodes, `Date` inputs and library error
+      // classes (ZodError, hono's DetailedError), and the rule offers no alternative.
       "@nkzw/no-instanceof": "off",
     },
     overrides: [
