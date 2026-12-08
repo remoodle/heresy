@@ -21,8 +21,8 @@
     "db:migrate": "vp run @heresy/server#db:migrate"
   },
   "devDependencies": {
-    "@oxlint/plugins": "catalog:",
-    "oxlint": "catalog:",
+    "@cloudflare/oxlint-config": "catalog:",
+    "@types/node": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
