@@ -72,7 +72,6 @@ export default defineConfig({
       "unicorn/consistent-function-scoping": "off",
       "unicorn/prefer-top-level-await": "off",
       "typescript/no-unsafe-type-assertion": "off",
-      "unicorn/prefer-at": "off",
       "typescript/no-unsafe-member-access": "off",
       "unicorn/numeric-separators-style": "off",
       "typescript/consistent-type-imports": "off",

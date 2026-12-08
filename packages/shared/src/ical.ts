@@ -27,7 +27,7 @@ export function mergeAdjacentCalendarEvents<
   const result: Array<T> = [];
 
   for (const event of [...events].sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""))) {
-    const previous = result[result.length - 1];
+    const previous = result.at(-1);
 
     const gap =
       previous?.end && event.start

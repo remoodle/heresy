@@ -41,7 +41,7 @@ function title(view: CalendarView, date: Temporal.PlainDate) {
 
   const days = view === "week" ? weekDays(date) : [date, date.add({ days: AGENDA_DAYS - 1 })];
   const first = days[0]!;
-  const last = days[days.length - 1]!;
+  const last = days.at(-1)!;
 
   return first.month === last.month
     ? formatDay(first, { month: "long", year: "numeric" })

@@ -144,7 +144,7 @@ export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: Array<
   const merged: Array<T> = [];
 
   for (const item of sortedItems) {
-    const previous = merged[merged.length - 1];
+    const previous = merged.at(-1);
 
     if (!previous || !canMergeScheduleItems(previous, item)) {
       merged.push({ ...item });
