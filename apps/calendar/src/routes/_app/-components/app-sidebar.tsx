@@ -96,7 +96,9 @@ function MonthPicker() {
         selected={toDate(selected)}
         defaultMonth={toDate(selected)}
         onSelect={(date) => {
-          if (!date) return;
+          if (!date) {
+            return;
+          }
 
           void navigate({
             to: "/calendar",
@@ -226,7 +228,9 @@ function CoursesGroup() {
   const { courses } = useCalendarEvents();
   const { filters, setFilters } = useFilters();
 
-  if (courses.length === 0) return null;
+  if (courses.length === 0) {
+    return null;
+  }
 
   const update = (course: string, key: keyof CourseScheduleFilter) =>
     setFilters((current) => {

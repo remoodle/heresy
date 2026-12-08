@@ -154,7 +154,9 @@ function IcalExport() {
   };
 
   const copy = async () => {
-    if (!subscription) return;
+    if (!subscription) {
+      return;
+    }
 
     await navigator.clipboard.writeText(subscription.url);
     setCopied(true);
@@ -299,7 +301,9 @@ function ImageExport() {
 
   // Redraw when the week, the events or the theme (whose tokens the image reads) changes.
   useEffect(() => {
-    if (!canvas.current) return;
+    if (!canvas.current) {
+      return;
+    }
 
     try {
       drawScheduleImage(canvas.current, events, week);
@@ -311,8 +315,11 @@ function ImageExport() {
 
   const save = () =>
     canvas.current?.toBlob((blob) => {
-      if (blob) download(blob, `schedule-${week.toString()}.png`);
-      else setError("Could not create the image. Try again.");
+      if (blob) {
+        download(blob, `schedule-${week.toString()}.png`);
+      } else {
+        setError("Could not create the image. Try again.");
+      }
     }, "image/png");
 
   const move = (weeks: number) => setWeek((current: Temporal.PlainDate) => current.add({ weeks }));

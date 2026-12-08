@@ -15,7 +15,9 @@ export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ context, location }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery);
 
-    if (!session.user) throw redirect({ to: "/", search: { next: location.href } });
+    if (!session.user) {
+      throw redirect({ to: "/", search: { next: location.href } });
+    }
 
     return { user: session.user, links: session.links };
   },

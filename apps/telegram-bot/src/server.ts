@@ -30,7 +30,9 @@ export async function read<Response extends ClientResponse<unknown>>(request: Pr
   try {
     return await parseResponse(request);
   } catch (cause) {
-    if (!(cause instanceof DetailedError)) throw cause;
+    if (!(cause instanceof DetailedError)) {
+      throw cause;
+    }
 
     const body = errorBody.safeParse(cause.detail?.data);
 
@@ -55,7 +57,9 @@ export async function findAccount(telegramId: number) {
   try {
     return await read(server(telegramId).account.$get());
   } catch (error) {
-    if (error instanceof ServerError && error.status === 404) return null;
+    if (error instanceof ServerError && error.status === 404) {
+      return null;
+    }
 
     throw error;
   }

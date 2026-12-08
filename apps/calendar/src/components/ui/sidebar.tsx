@@ -497,7 +497,9 @@ function useRowHighlight(isActive: boolean) {
       onPointerLeave: clear,
       onFocus: (event: React.FocusEvent<HTMLElement>) => {
         // Keyboard focus moves the same highlight; a mouse click does not.
-        if (event.currentTarget.matches(":focus-visible")) setHighlighted(id);
+        if (event.currentTarget.matches(":focus-visible")) {
+          setHighlighted(id);
+        }
       },
       onBlur: clear,
     },

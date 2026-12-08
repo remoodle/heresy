@@ -56,7 +56,9 @@ function SignInFlow({ next }: { next: string }) {
   const status = poll.data?.status;
 
   useEffect(() => {
-    if (status !== "approved") return;
+    if (status !== "approved") {
+      return;
+    }
 
     // The cached session still says "signed out" and is fresh for minutes; nothing on this page
     // observes it, so invalidating would not refetch it and the app's guard would bounce back

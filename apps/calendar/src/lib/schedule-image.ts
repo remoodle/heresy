@@ -14,7 +14,9 @@ export function imageDays(events: Array<CalendarEvent>, week: Temporal.PlainDate
 }
 
 function timeText(event: CalendarEvent) {
-  if (event.deadline) return `Due ${event.deadline}`;
+  if (event.deadline) {
+    return `Due ${event.deadline}`;
+  }
 
   return event.dateRow ? "All day" : `${formatTime(event.start)} – ${formatTime(event.end)}`;
 }
@@ -30,7 +32,9 @@ export function drawScheduleImage(
 ) {
   const context = canvas.getContext("2d");
 
-  if (!context) throw new Error("Image export is unavailable in this browser.");
+  if (!context) {
+    throw new Error("Image export is unavailable in this browser.");
+  }
 
   const styles = getComputedStyle(document.documentElement);
   const token = (name: string) => styles.getPropertyValue(name).trim();
@@ -52,7 +56,9 @@ export function drawScheduleImage(
       }
     }
 
-    if (line) lines.push(line);
+    if (line) {
+      lines.push(line);
+    }
 
     return lines;
   };
@@ -95,12 +101,16 @@ export function drawScheduleImage(
     context.fillStyle = token("--border");
     context.fillRect(x, 86, COLUMN, 1);
 
-    if (index) context.fillRect(x - 8, 104, 1, height - 160);
+    if (index) {
+      context.fillRect(x - 8, 104, 1, height - 160);
+    }
 
     text(formatDay(day.date, { weekday: "short" }), x + 8, 124, 16, muted);
     text(String(day.date.day), x + 8, 157, 26, foreground, 600);
 
-    if (!day.events.length) text("No events", x + 8, y + 24, 15, muted);
+    if (!day.events.length) {
+      text("No events", x + 8, y + 24, 15, muted);
+    }
 
     for (const item of layouts[index]!) {
       const ink = token(eventKindVariables[item.event.kind]);

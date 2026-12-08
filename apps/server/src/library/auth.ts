@@ -51,13 +51,19 @@ export async function approveTelegramLogin(code: string, profile: TelegramProfil
 export async function pollTelegramLogin(pollSecret: string) {
   const request = await database.sessions.findLoginRequestBySecret(hashToken(pollSecret));
 
-  if (!request) return { status: "expired" as const };
+  if (!request) {
+    return { status: "expired" as const };
+  }
 
-  if (!request.userId) return { status: "pending" as const };
+  if (!request.userId) {
+    return { status: "pending" as const };
+  }
 
   const userId = await database.sessions.consumeLoginRequest(request.code);
 
-  if (!userId) return { status: "expired" as const };
+  if (!userId) {
+    return { status: "expired" as const };
+  }
 
   const token = randomToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL);

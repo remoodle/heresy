@@ -44,7 +44,9 @@ export const privateResponse = createMiddleware<AppEnv>(async (c, next) => {
 });
 
 export const requireBot = createMiddleware<AppEnv>(async (c, next) => {
-  if (!isBot(c)) throw new HTTPException(401, { message: "Unknown client." });
+  if (!isBot(c)) {
+    throw new HTTPException(401, { message: "Unknown client." });
+  }
 
   await next();
 });
@@ -54,7 +56,9 @@ export const requireUser = createMiddleware<UserEnv>(async (c, next) => {
   if (isBot(c)) {
     const user = await database.users.findByTelegramId(readTelegramId(c));
 
-    if (!user) throw new HTTPException(404, { message: "Set up Remoodle in the bot first." });
+    if (!user) {
+      throw new HTTPException(404, { message: "Set up Remoodle in the bot first." });
+    }
 
     c.set("user", user);
   } else {
@@ -62,7 +66,9 @@ export const requireUser = createMiddleware<UserEnv>(async (c, next) => {
     const session = token ? await findSessionUser(token) : undefined;
     const user = session ? await database.users.findById(session.id) : undefined;
 
-    if (!user) throw new HTTPException(401, { message: "Sign in to continue." });
+    if (!user) {
+      throw new HTTPException(401, { message: "Sign in to continue." });
+    }
 
     c.set("user", user);
   }

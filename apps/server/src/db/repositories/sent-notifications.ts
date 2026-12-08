@@ -24,7 +24,9 @@ export function createSentNotificationsRepository(db: DB) {
     userId: number,
     notifications: Array<{ eventId: string; triggeredAt: Date }>,
   ) {
-    if (notifications.length === 0) return;
+    if (notifications.length === 0) {
+      return;
+    }
     await db
       .insert(sentNotifications)
       .values(notifications.map((notification) => ({ userId, ...notification })))

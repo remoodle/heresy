@@ -56,9 +56,13 @@ export const scheduleReminderCheckUser = hatchet.task<Input>({
     const upcoming = items.flatMap((item) => {
       const startMs = scheduleItemStartToMs(item.start);
 
-      if (startMs === null) return [];
+      if (startMs === null) {
+        return [];
+      }
 
-      if (startMs <= nowMs || startMs > windowEndMs) return [];
+      if (startMs <= nowMs || startMs > windowEndMs) {
+        return [];
+      }
       const dateStr = almatyDateStr(startMs);
       const eventId = `sched:${item.id}:${dateStr}`;
 

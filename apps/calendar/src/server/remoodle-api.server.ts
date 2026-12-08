@@ -9,7 +9,9 @@ const errorBody = z.object({ message: z.string() });
 function apiUrl() {
   const url = process.env.API_URL;
 
-  if (!url) throw new Error("API_URL is not configured.");
+  if (!url) {
+    throw new Error("API_URL is not configured.");
+  }
 
   return url;
 }

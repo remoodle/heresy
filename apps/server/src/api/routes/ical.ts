@@ -27,7 +27,9 @@ function subscriptionUrl(token: string) {
 export const icalFeed = new Hono<AppEnv>().get("/:token", async (c) => {
   const row = await database.icalTokens.findByToken(c.req.param("token"));
 
-  if (!row) throw new HTTPException(404, { message: "Token not found" });
+  if (!row) {
+    throw new HTTPException(404, { message: "Token not found" });
+  }
 
   const { filters } = row;
 

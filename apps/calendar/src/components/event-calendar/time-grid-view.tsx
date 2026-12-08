@@ -52,7 +52,9 @@ export function TimeGridView({
   useEffect(() => {
     const grid = scroller.current;
 
-    if (!grid || !showsToday) return;
+    if (!grid || !showsToday) {
+      return;
+    }
 
     grid.scrollTop = gridMinutes(now) * PX_PER_MINUTE - grid.clientHeight / 2;
     // Only when the shown week changes, not every minute.

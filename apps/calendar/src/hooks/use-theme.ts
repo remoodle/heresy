@@ -37,8 +37,11 @@ export function useTheme() {
   const resolved = preference === "system" ? (systemDark ? "dark" : "light") : preference;
 
   const setPreference = useCallback((next: ThemePreference) => {
-    if (next === "system") localStorage.removeItem(THEME_STORAGE_KEY);
-    else localStorage.setItem(THEME_STORAGE_KEY, next);
+    if (next === "system") {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } else {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    }
 
     const dark = next === "dark" || (next === "system" && media().matches);
 

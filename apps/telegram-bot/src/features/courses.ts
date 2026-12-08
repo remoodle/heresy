@@ -73,10 +73,14 @@ function buildCourseMessage(course: string) {
 }
 
 async function getCourseContext(ctx: Context) {
-  if (!ctx.from) return null;
+  if (!ctx.from) {
+    return null;
+  }
   const account = await findAccount(ctx.from.id);
 
-  if (!account?.hasSchedule) return null;
+  if (!account?.hasSchedule) {
+    return null;
+  }
   const courses = await getUserCourses(ctx.from.id);
 
   return { account, courses };

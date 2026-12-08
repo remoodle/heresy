@@ -225,8 +225,11 @@ function MyDuForm({
       onSubmit={(event) => {
         event.preventDefault();
 
-        if (mode === "connect") connect.mutate({ data: { term, firstWeekStart, callbackUrl } });
-        else change.mutate({ data: { term, firstWeekStart } });
+        if (mode === "connect") {
+          connect.mutate({ data: { term, firstWeekStart, callbackUrl } });
+        } else {
+          change.mutate({ data: { term, firstWeekStart } });
+        }
       }}
     >
       <DialogHeader>
@@ -296,7 +299,9 @@ function MyDuForm({
             onValueChange={(value) => {
               const next = terms.find((item) => item.value === value);
 
-              if (next) setTerm(next.term);
+              if (next) {
+                setTerm(next.term);
+              }
             }}
           >
             <SelectTrigger id="my-du-term" className="w-full">

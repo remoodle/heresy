@@ -66,7 +66,6 @@ export default defineConfig({
       "typescript/no-unnecessary-type-assertion": "off",
       // Temporarily off while adopting @cloudflare/oxlint-config; each rule is
       // re-enabled (or justified) in its own follow-up commit.
-      curly: "off",
       "typescript/no-non-null-assertion": "off",
       "import/no-namespace": "off",
       "@nkzw/no-instanceof": "off",

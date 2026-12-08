@@ -25,11 +25,15 @@ export function normalizeWeek(
     const date = monday.add({ days: slot.weekDay.id - 1 }).toString();
 
     return slot.items.flatMap((item): Array<ScheduleItem> => {
-      if (item.uid === null) return [];
+      if (item.uid === null) {
+        return [];
+      }
 
       const match = item.classTime.title.match(/^(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})$/);
 
-      if (!match) throw new Error("Unexpected My DU lesson time.");
+      if (!match) {
+        throw new Error("Unexpected My DU lesson time.");
+      }
 
       const start = Temporal.PlainTime.from(match[1]!.padStart(5, "0")).toString({
         smallestUnit: "minute",
@@ -39,7 +43,9 @@ export function normalizeWeek(
         smallestUnit: "minute",
       });
 
-      if (end <= start) throw new Error("Unexpected My DU lesson duration.");
+      if (end <= start) {
+        throw new Error("Unexpected My DU lesson duration.");
+      }
 
       return [
         {

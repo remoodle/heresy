@@ -121,7 +121,9 @@ export function layoutDay(
   const closeCluster = () => {
     const columns = Math.max(0, ...cluster.map((item) => item.column)) + 1;
 
-    for (const item of cluster) item.columns = columns;
+    for (const item of cluster) {
+      item.columns = columns;
+    }
     cluster = [];
   };
 
@@ -131,7 +133,9 @@ export function layoutDay(
     const top = startsToday ? gridMinutes(event.start) : 0;
     const bottom = endsToday ? gridMinutes(event.end) : (DAY_END_HOUR - DAY_START_HOUR) * 60;
 
-    if (top >= clusterEnd) closeCluster();
+    if (top >= clusterEnd) {
+      closeCluster();
+    }
 
     const taken = new Set(
       cluster.filter((item) => item.top + item.height > top).map((item) => item.column),
@@ -139,7 +143,9 @@ export function layoutDay(
 
     let column = 0;
 
-    while (taken.has(column)) column += 1;
+    while (taken.has(column)) {
+      column += 1;
+    }
 
     const item = { event, top, height: Math.max(bottom - top, 20), column, columns: 1 };
 

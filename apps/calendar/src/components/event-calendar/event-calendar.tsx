@@ -31,9 +31,13 @@ const steps = {
 } as const satisfies Record<CalendarView, Temporal.DurationLike>;
 
 function title(view: CalendarView, date: Temporal.PlainDate) {
-  if (view === "day") return formatDay(date, { weekday: "long", day: "numeric", month: "long" });
+  if (view === "day") {
+    return formatDay(date, { weekday: "long", day: "numeric", month: "long" });
+  }
 
-  if (view === "month") return formatDay(date, { month: "long", year: "numeric" });
+  if (view === "month") {
+    return formatDay(date, { month: "long", year: "numeric" });
+  }
 
   const days = view === "week" ? weekDays(date) : [date, date.add({ days: AGENDA_DAYS - 1 })];
   const first = days[0]!;
@@ -80,8 +84,11 @@ export function EventCalendar({
 
       const shortcut = shortcuts.get(event.key);
 
-      if (event.key === "t") onNavigate({ date: today() });
-      else if (shortcut) onNavigate({ view: shortcut });
+      if (event.key === "t") {
+        onNavigate({ date: today() });
+      } else if (shortcut) {
+        onNavigate({ view: shortcut });
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -132,7 +139,9 @@ export function EventCalendar({
           onValueChange={(value) => {
             const next = calendarViews.find((item) => item === value);
 
-            if (next) onNavigate({ view: next });
+            if (next) {
+              onNavigate({ view: next });
+            }
           }}
         >
           {calendarViews.map((item) => (

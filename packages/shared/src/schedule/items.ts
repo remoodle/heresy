@@ -63,7 +63,9 @@ export function defaultFilters(): ScheduleFilter {
 }
 
 export function filterSchedule(items: Array<ScheduleItem>, filters: ScheduleFilter) {
-  if (filters.classes === false) return [];
+  if (filters.classes === false) {
+    return [];
+  }
 
   return items.filter((item) => {
     const course = filters.courses[item.courseName] ?? defaultCourseFilter();

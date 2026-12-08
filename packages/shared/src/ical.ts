@@ -45,9 +45,11 @@ export function mergeAdjacentCalendarEvents<
       previous.calendarId === event.calendarId &&
       gap >= 0 &&
       gap <= 15
-    )
+    ) {
       previous.end = event.end;
-    else result.push({ ...event });
+    } else {
+      result.push({ ...event });
+    }
   }
 
   return result;
@@ -130,9 +132,13 @@ export function generateCalendarEventsIcal(
 
     const endDate = rangeEnd instanceof Date ? rangeEnd.toISOString().slice(0, 10) : rangeEnd;
 
-    if (startDate && date < startDate) continue;
+    if (startDate && date < startDate) {
+      continue;
+    }
 
-    if (endDate && date > endDate) continue;
+    if (endDate && date > endDate) {
+      continue;
+    }
     lines.push(
       "BEGIN:VEVENT",
       `UID:${escapeText(String(event.id))}@calendar.remoodle.app`,

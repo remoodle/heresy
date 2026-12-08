@@ -42,7 +42,9 @@ type RequestBody = ExternalLoginRequest | ScheduleSearchRequest | Record<never, 
 async function request(path: string, credentials?: MyDuCredentials, body?: RequestBody) {
   const headers = new Headers({ Accept: "application/json" });
 
-  if (body !== undefined) headers.set("Content-Type", "application/json");
+  if (body !== undefined) {
+    headers.set("Content-Type", "application/json");
+  }
 
   if (credentials) {
     headers.set(
@@ -112,8 +114,9 @@ export function createMyDuClient(
         throw new Error("Reconnect My DU to update your saved classes.");
       }
 
-      if (!refreshed.ok)
+      if (!refreshed.ok) {
         throw new Error("My DU could not refresh your session. Try syncing again later.");
+      }
       credentials = parseMyDuResponse(credentialsSchema, await refreshed.json());
       await onCredentialsChanged(credentials);
       response = await request(path, credentials, body);
@@ -123,7 +126,9 @@ export function createMyDuClient(
       const reply = await response.text();
 
       // The only signal is the reply text (requested with lang=en).
-      if (/not been published/i.test(reply)) throw new MyDuScheduleUnpublishedError();
+      if (/not been published/i.test(reply)) {
+        throw new MyDuScheduleUnpublishedError();
+      }
     }
 
     if (!response.ok) {

@@ -180,7 +180,9 @@ const feature = composer.chatType("private");
 
 // Web calendar sign-in: the site sends the user here with `/start login_<code>`.
 feature.command("start", async (ctx, next) => {
-  if (!ctx.match.startsWith(START_PAYLOADS.loginPrefix)) return next();
+  if (!ctx.match.startsWith(START_PAYLOADS.loginPrefix)) {
+    return next();
+  }
   const code = ctx.match.slice(START_PAYLOADS.loginPrefix.length);
 
   await ctx.reply(m.login_confirm_prompt({ host: config.calendar.host }), {
@@ -209,7 +211,9 @@ feature.callbackQuery(loginCallback.filter(), async (ctx) => {
 });
 
 feature.command("start", async (ctx, next) => {
-  if (ctx.match !== START_PAYLOADS.moodle) return next();
+  if (ctx.match !== START_PAYLOADS.moodle) {
+    return next();
+  }
   resetPrompts(ctx);
   ctx.session.awaitingMoodleCalendarUrl = true;
   await ctx.reply(m.calendar_url_prompt());
@@ -297,14 +301,18 @@ feature.callbackQuery(updateCalendarCallback.filter(), async (ctx) => {
 });
 
 feature.on("message:text", async (ctx, next) => {
-  if (!ctx.session.awaitingMoodleCalendarUrl) return next();
+  if (!ctx.session.awaitingMoodleCalendarUrl) {
+    return next();
+  }
 
   const account = await registerAccount(ctx.from);
 
   try {
     await read(server(ctx.from.id).moodle.$put({ json: { url: ctx.message.text.trim() } }));
   } catch (error) {
-    if (!isUserFacing(error)) throw error;
+    if (!isUserFacing(error)) {
+      throw error;
+    }
     await ctx.reply(m.calendar_url_invalid());
 
     return;

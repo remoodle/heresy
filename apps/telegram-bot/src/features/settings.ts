@@ -183,7 +183,9 @@ feature.callbackQuery(settingsCallback.filter(), async (ctx) => {
   resetPrompts(ctx);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   await show(ctx, "edit", settingsScreen(user));
   await ctx.answerCallbackQuery();
@@ -192,7 +194,9 @@ feature.callbackQuery(settingsCallback.filter(), async (ctx) => {
 feature.callbackQuery(toggleScheduleMergeCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   const filters = user.scheduleFilters;
 
@@ -207,7 +211,9 @@ feature.callbackQuery(toggleScheduleMergeCallback.filter(), async (ctx) => {
 feature.callbackQuery(toggleLearnCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   const filters = user.scheduleFilters;
 
@@ -256,7 +262,9 @@ feature.callbackQuery(deadlinesSettingsCallback.filter(), async (ctx) => {
   resetPrompts(ctx);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   await show(ctx, "edit", deadlineRemindersScreen(user));
   await ctx.answerCallbackQuery();
@@ -265,7 +273,9 @@ feature.callbackQuery(deadlinesSettingsCallback.filter(), async (ctx) => {
 feature.callbackQuery(toggleDeadlinesCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   const updated = await updateAccount(ctx.from.id, { deadlinesEnabled: !user.deadlinesEnabled });
 
@@ -277,7 +287,9 @@ feature.callbackQuery(toggleThresholdCallback.filter(), async (ctx) => {
   const { threshold } = toggleThresholdCallback.unpack(ctx.callbackQuery.data);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   const isActive = user.thresholds.includes(threshold);
 
@@ -350,7 +362,9 @@ feature.callbackQuery(classRemindersCallback.filter(), async (ctx) => {
   resetPrompts(ctx);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   await show(ctx, "edit", classRemindersScreen(user));
   await ctx.answerCallbackQuery();
@@ -360,7 +374,9 @@ feature.callbackQuery(setClassReminderCallback.filter(), async (ctx) => {
   const { offset } = setClassReminderCallback.unpack(ctx.callbackQuery.data);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   if (offset === "off") {
     const updated = await updateAccount(ctx.from.id, { scheduleEnabled: false });
@@ -394,7 +410,9 @@ feature.callbackQuery(setClassReminderCallback.filter(), async (ctx) => {
 feature.callbackQuery(customClassReminderCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   if (!user.hasSchedule) {
     await ctx.answerCallbackQuery({ text: m.no_group_for_schedule(), show_alert: true });
@@ -478,7 +496,9 @@ feature.callbackQuery(digestSettingsCallback.filter(), async (ctx) => {
   resetPrompts(ctx);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   await show(ctx, "edit", digestScreen(user));
   await ctx.answerCallbackQuery();
@@ -487,7 +507,9 @@ feature.callbackQuery(digestSettingsCallback.filter(), async (ctx) => {
 feature.callbackQuery(toggleDigestCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   if (!user.hasSchedule && !user.digestEnabled) {
     await ctx.answerCallbackQuery({ text: m.no_group_for_schedule(), show_alert: true });
@@ -505,7 +527,9 @@ feature.callbackQuery(toggleDigestWeekdayCallback.filter(), async (ctx) => {
   const day = Number(toggleDigestWeekdayCallback.unpack(ctx.callbackQuery.data).day);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   const weekdays = user.digestWeekdays;
 
@@ -522,7 +546,9 @@ feature.callbackQuery(toggleDigestWeekdayCallback.filter(), async (ctx) => {
 feature.callbackQuery(setDigestTimeCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   resetPrompts(ctx);
   ctx.session.awaitingDigestTime = true;
@@ -580,7 +606,9 @@ function accountScreen(user: Account): Screen {
 feature.callbackQuery(accountCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   await show(ctx, "edit", accountScreen(user));
   await ctx.answerCallbackQuery();
@@ -589,7 +617,9 @@ feature.callbackQuery(accountCallback.filter(), async (ctx) => {
 feature.callbackQuery(deleteAccountCallback.filter(), async (ctx) => {
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   await ctx.editMessageText(
     [bold(m.delete_account_header()), "", m.delete_account_body()].join("\n"),
@@ -610,7 +640,9 @@ feature.callbackQuery(confirmDeleteAccountCallback.filter(), async (ctx) => {
   const { confirmed } = confirmDeleteAccountCallback.unpack(ctx.callbackQuery.data);
   const user = await findUser(ctx);
 
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   if (confirmed !== "yes") {
     await show(ctx, "edit", accountScreen(user));

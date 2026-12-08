@@ -98,7 +98,9 @@ export function NavUser() {
                     onValueChange={(value) => {
                       const next = themes.find(([theme]) => theme === value);
 
-                      if (next) setPreference(next[0]);
+                      if (next) {
+                        setPreference(next[0]);
+                      }
                     }}
                   >
                     {themes.map(([value, label]) => (

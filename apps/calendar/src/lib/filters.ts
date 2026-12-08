@@ -18,7 +18,9 @@ export function parseStoredFilters(raw: string | null): StoredFilters {
   try {
     const parsed = storedFiltersSchema.safeParse(JSON.parse(raw ?? "null"));
 
-    if (parsed.success) return parsed.data;
+    if (parsed.success) {
+      return parsed.data;
+    }
   } catch {
     // Not JSON: use the defaults below.
   }
