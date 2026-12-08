@@ -56,7 +56,7 @@ export function parseMoodleFeed(text: string): Array<MoodleEvent> {
   ) {
     throw new Error("Moodle did not return a calendar. Generate a new export URL.");
   }
-  const calendar = new ICAL.Component(ICAL.parse(text));
+  const calendar = ICAL.Component.fromString(text);
   const components = calendar.getAllSubcomponents("vevent");
 
   if (components.length > 5000) {
@@ -130,7 +130,8 @@ export async function fetchMoodleFeed(url: string) {
   if (!response.body) {
     throw new Error("Moodle returned an empty response.");
   }
-  const reader = response.body.getReader();
+  // Node types the fetch body stream as `ReadableStream<any>`; it yields bytes.
+  const reader: ReadableStreamDefaultReader<Uint8Array> = response.body.getReader();
   const decoder = new TextDecoder();
   let text = "";
   let bytes = 0;

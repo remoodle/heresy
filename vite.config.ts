@@ -72,12 +72,9 @@ export default defineConfig({
       "import/no-namespace": "off",
       "@nkzw/no-instanceof": "off",
       "typescript/no-unsafe-type-assertion": "off",
-      "typescript/no-unsafe-member-access": "off",
       "react/set-state-in-effect": "off",
       "typescript/only-throw-error": "off",
-      "typescript/no-unsafe-argument": "off",
       "react-hooks/exhaustive-deps": "off",
-      "typescript/no-unsafe-assignment": "off",
     },
     overrides: [
       {

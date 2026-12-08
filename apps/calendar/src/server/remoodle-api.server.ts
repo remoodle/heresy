@@ -3,7 +3,8 @@ import type { ClientResponse } from "hono/client";
 import { z } from "zod";
 import type { AppType } from "@heresy/server/api";
 
-const errorBody = z.object({ message: z.string() });
+// `DetailedError.detail` is untyped; the API sends `{ message }` as the error body.
+const errorDetail = z.object({ data: z.object({ message: z.string() }) });
 
 // Read per request: Workers inject `vars` at request time, so a module-scope read is undefined.
 function apiUrl() {
@@ -33,10 +34,13 @@ export async function readApi<Response extends ClientResponse<unknown>>(
   try {
     return await parseResponse(request);
   } catch (error) {
-    const body = error instanceof DetailedError ? errorBody.safeParse(error.detail?.data) : null;
+    const body = error instanceof DetailedError ? errorDetail.safeParse(error.detail) : null;
 
-    throw new Error(body?.success ? body.data.message : "Could not reach Remoodle. Try again.", {
-      cause: error,
-    });
+    throw new Error(
+      body?.success ? body.data.data.message : "Could not reach Remoodle. Try again.",
+      {
+        cause: error,
+      },
+    );
   }
 }

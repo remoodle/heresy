@@ -6,7 +6,8 @@ import type { AppType } from "@heresy/server/api";
 import type { User } from "grammy/types";
 import { config } from "./config";
 
-const errorBody = z.object({ message: z.string() });
+// `DetailedError.detail` is untyped; the API sends `{ message }` as the error body.
+const errorDetail = z.object({ data: z.object({ message: z.string() }) });
 
 /** The server's API, called on behalf of the Telegram user who sent the update. */
 export function server(telegramId: number) {
@@ -34,11 +35,11 @@ export async function read<Response extends ClientResponse<unknown>>(request: Pr
       throw error;
     }
 
-    const body = errorBody.safeParse(error.detail?.data);
+    const body = errorDetail.safeParse(error.detail);
 
     throw new ServerError(
       Number(error.statusCode),
-      body.success ? body.data.message : error.message,
+      body.success ? body.data.data.message : error.message,
       {
         cause: error,
       },
