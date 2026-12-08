@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { FILTERS_STORAGE_KEY, parseStoredFilters, type StoredFilters } from "@/lib/filters";
+import { FILTERS_STORAGE_KEY, parseStoredFilters } from "@/lib/filters";
+import type { StoredFilters } from "@/lib/filters";
 
 const CHANGE_EVENT = "remoodle-filters-change";
 

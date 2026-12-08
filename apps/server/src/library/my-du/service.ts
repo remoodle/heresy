@@ -13,13 +13,10 @@ import {
   MyDuScheduleUnpublishedError,
 } from "./client";
 import { normalizeWeek } from "./schedule";
-import { studyYearOf, type MyDuPeriod } from "@heresy/shared/my-du/period";
-import {
-  credentialsSchema,
-  parseMyDuResponse,
-  termLengthSchema,
-  type MyDuCredentials,
-} from "./schemas";
+import { studyYearOf } from "@heresy/shared/my-du/period";
+import type { MyDuPeriod } from "@heresy/shared/my-du/period";
+import { credentialsSchema, parseMyDuResponse, termLengthSchema } from "./schemas";
+import type { MyDuCredentials } from "./schemas";
 
 const LOGIN_TTL = 10 * 60_000;
 

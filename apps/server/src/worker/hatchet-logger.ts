@@ -1,4 +1,5 @@
-import { type LogExtra, Logger, type LogLevel } from "@hatchet-dev/typescript-sdk/util/logger";
+import { Logger } from "@hatchet-dev/typescript-sdk/util/logger";
+import type { LogExtra, LogLevel } from "@hatchet-dev/typescript-sdk/util/logger";
 import type { LogLevelType } from "loglayer";
 import { logger } from "../library/logger";
 

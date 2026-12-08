@@ -6,8 +6,8 @@ import {
   Scripts,
   ScriptOnce,
   createRootRouteWithContext,
-  type ErrorComponentProps,
 } from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
   Empty,

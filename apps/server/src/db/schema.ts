@@ -1,6 +1,7 @@
 import { integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 import type { MyDuTerm } from "@heresy/shared/my-du/period";
-import { DEFAULT_SCHEDULE_FILTERS, type ScheduleFilters } from "@heresy/shared/schedule/filters";
+import { DEFAULT_SCHEDULE_FILTERS } from "@heresy/shared/schedule/filters";
+import type { ScheduleFilters } from "@heresy/shared/schedule/filters";
 import type { ScheduleFilter, ScheduleItem } from "@heresy/shared/schedule/items";
 
 export const users = sqliteTable("users", {

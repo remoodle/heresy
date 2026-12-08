@@ -4,8 +4,8 @@ import {
   applyScheduleFilters,
   normalizeScheduleFilters,
   DEFAULT_SCHEDULE_FILTERS,
-  type ScheduleFilters,
 } from "@heresy/shared/schedule/filters";
+import type { ScheduleFilters } from "@heresy/shared/schedule/filters";
 import { mergeAdjacentScheduleItems } from "@heresy/shared/schedule/week";
 import { hatchet } from "../hatchet-client";
 import { telegramNotify } from "../telegram-notify";

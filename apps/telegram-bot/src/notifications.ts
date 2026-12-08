@@ -1,9 +1,6 @@
 import { Api } from "grammy";
-import {
-  TELEGRAM_NOTIFY_TASK,
-  TELEGRAM_RATE_LIMIT_KEY,
-  type TelegramNotification,
-} from "@heresy/shared/telegram-bot";
+import { TELEGRAM_NOTIFY_TASK, TELEGRAM_RATE_LIMIT_KEY } from "@heresy/shared/telegram-bot";
+import type { TelegramNotification } from "@heresy/shared/telegram-bot";
 import { config } from "./config";
 import { renderNotification } from "./format/notification";
 import { hatchet } from "./hatchet-client";

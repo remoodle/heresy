@@ -16,7 +16,8 @@ import {
   mergeAdjacentCalendarEvents,
   scheduleToCalendarEvents,
 } from "@heresy/shared/ical";
-import { filterSchedule, type ScheduleFilter } from "@heresy/shared/schedule/items";
+import { filterSchedule } from "@heresy/shared/schedule/items";
+import type { ScheduleFilter } from "@heresy/shared/schedule/items";
 import {
   AlertDialog,
   AlertDialogAction,

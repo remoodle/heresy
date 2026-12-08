@@ -5,7 +5,8 @@ import {
   MAX_CLASS_REMINDER_MINUTES,
   MAX_THRESHOLDS,
 } from "@heresy/shared/settings";
-import { findAccount, read, server, updateAccount, type Account } from "../server";
+import { findAccount, read, server, updateAccount } from "../server";
+import type { Account } from "../server";
 import { durationToMs, formatDuration } from "@heresy/shared/dates";
 import { isValidDigestTime, DIGEST_WEEKDAYS } from "@heresy/shared/schedule/digest";
 import { m } from "../i18n/messages.js";

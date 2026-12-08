@@ -1,12 +1,8 @@
 import { Composer, InlineKeyboard } from "grammy";
 import type { Context } from "../context";
 import { m } from "../i18n/messages.js";
-import {
-  MY_DU_TERMS,
-  parseFirstWeekStart,
-  type MyDuPeriod,
-  type MyDuTerm,
-} from "@heresy/shared/my-du/period";
+import { MY_DU_TERMS, parseFirstWeekStart } from "@heresy/shared/my-du/period";
+import type { MyDuPeriod, MyDuTerm } from "@heresy/shared/my-du/period";
 import { START_PAYLOADS } from "@heresy/shared/telegram-bot";
 import { isUserFacing, read, registerAccount, server } from "../server";
 import { bold, italic } from "../format/telegram-html";

@@ -4,8 +4,8 @@ import {
   applyScheduleFilters,
   DEFAULT_SCHEDULE_FILTERS,
   normalizeScheduleFilters,
-  type ScheduleFilters,
 } from "@heresy/shared/schedule/filters";
+import type { ScheduleFilters } from "@heresy/shared/schedule/filters";
 import {
   getDayName,
   getScheduleForDay,

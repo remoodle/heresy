@@ -1,4 +1,5 @@
-import { DetailedError, hc, parseResponse, type ClientResponse } from "hono/client";
+import { DetailedError, hc, parseResponse } from "hono/client";
+import type { ClientResponse } from "hono/client";
 import { z } from "zod";
 import type { AppType } from "@heresy/server/api";
 

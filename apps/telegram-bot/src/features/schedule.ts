@@ -2,7 +2,8 @@ import { Composer, InputFile, InlineKeyboard } from "grammy";
 import type { Context } from "../context";
 import { config } from "../config";
 import { m } from "../i18n/messages.js";
-import { fetchSchedule, findAccount, type Account } from "../server";
+import { fetchSchedule, findAccount } from "../server";
+import type { Account } from "../server";
 import { applyScheduleFilters } from "@heresy/shared/schedule/filters";
 import {
   buildTodayScheduleMessage,

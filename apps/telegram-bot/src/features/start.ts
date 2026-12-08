@@ -11,8 +11,8 @@ import {
   read,
   registerAccount,
   server,
-  type Account,
 } from "../server";
+import type { Account } from "../server";
 import { bold } from "../format/telegram-html";
 import { applyScheduleFilters } from "@heresy/shared/schedule/filters";
 import { buildClassBreakdown } from "../format/schedule";

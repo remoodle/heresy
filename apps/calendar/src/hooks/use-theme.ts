@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { THEME_STORAGE_KEY, type ThemePreference } from "@/lib/theme";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
+import type { ThemePreference } from "@/lib/theme";
 
 const CHANGE_EVENT = "remoodle-theme-change";
 

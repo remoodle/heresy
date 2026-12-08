@@ -11,10 +11,8 @@ import {
   toggleCourseCallback,
   toggleCourseScheduleFilterCallback,
 } from "../callback-data";
-import {
-  DEFAULT_COURSE_SCHEDULE_FILTERS,
-  type CourseScheduleFilters,
-} from "@heresy/shared/schedule/filters";
+import { DEFAULT_COURSE_SCHEDULE_FILTERS } from "@heresy/shared/schedule/filters";
+import type { CourseScheduleFilters } from "@heresy/shared/schedule/filters";
 
 export const composer = new Composer<Context>();
 

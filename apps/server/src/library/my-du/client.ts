@@ -1,4 +1,5 @@
-import { credentialsSchema, parseMyDuResponse, type MyDuCredentials } from "./schemas";
+import { credentialsSchema, parseMyDuResponse } from "./schemas";
+import type { MyDuCredentials } from "./schemas";
 
 export const MY_DU_ORIGIN = "https://my-du.astanait.edu.kz";
 
