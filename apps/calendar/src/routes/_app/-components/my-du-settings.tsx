@@ -56,12 +56,15 @@ function formatMoment(time: string | number | null) {
     : "Never";
 }
 
+function onError(cause: Error) {
+  toast.error(cause.message);
+}
+
 export function MyDuSettings() {
   const queryClient = useQueryClient();
   const { data, isPending, error } = useQuery(myDuQuery);
   const [dialog, setDialog] = useState<"connect" | "period" | null>(null);
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: myDuQuery.queryKey });
-  const onError = (cause: Error) => toast.error(cause.message);
   const sync = useMutation({ mutationFn: useServerFn(syncMyDu), onSuccess, onError });
   const disconnect = useMutation({ mutationFn: useServerFn(disconnectMyDu), onSuccess, onError });
   const connection = data?.connection;

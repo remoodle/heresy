@@ -71,7 +71,6 @@ export default defineConfig({
       "typescript/no-non-null-assertion": "off",
       "import/no-namespace": "off",
       "@nkzw/no-instanceof": "off",
-      "unicorn/consistent-function-scoping": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "typescript/no-unsafe-member-access": "off",
       "react/set-state-in-effect": "off",
@@ -81,6 +80,11 @@ export default defineConfig({
       "typescript/no-unsafe-assignment": "off",
     },
     overrides: [
+      {
+        // Test-local factories stay next to the cases that use them.
+        files: ["**/*.{test,spec}.{ts,tsx}"],
+        rules: { "unicorn/consistent-function-scoping": "off" },
+      },
       // The preset re-enables this for TypeScript files; temporarily off too.
       { files: ["**/*.{ts,tsx,mts,cts}"], rules: { "typescript/only-throw-error": "off" } },
     ],

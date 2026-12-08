@@ -98,6 +98,14 @@ export function scheduleToCalendarEvents(items: Array<ScheduleItem>): Array<Ical
   }));
 }
 
+/** Formats an Almaty wall-clock "YYYY-MM-DD HH:mm" as an iCal UTC timestamp. */
+function timestamp(value: string) {
+  return new Date(value.replace(" ", "T") + "+05:00")
+    .toISOString()
+    .replaceAll(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
+}
+
 export function generateCalendarEventsIcal(
   events: Array<IcalCalendarEvent>,
   rangeStart?: Date | string,
@@ -112,12 +120,6 @@ export function generateCalendarEventsIcal(
     "X-WR-CALNAME:My DU schedule",
     "X-WR-TIMEZONE:Asia/Almaty",
   ];
-
-  const timestamp = (value: string) =>
-    new Date(value.replace(" ", "T") + "+05:00")
-      .toISOString()
-      .replaceAll(/[-:]/g, "")
-      .replace(/\.\d{3}Z$/, "Z");
 
   const stamp = new Date()
     .toISOString()

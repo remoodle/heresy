@@ -106,6 +106,10 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function failed(error: Error) {
+  toast.error(error.message);
+}
+
 function IcalExport() {
   const queryClient = useQueryClient();
   const { data: subscription } = useSuspenseQuery(icalSubscriptionQuery);
@@ -162,8 +166,6 @@ function IcalExport() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-
-  const failed = (error: Error) => toast.error(error.message);
 
   return (
     <FieldGroup>
