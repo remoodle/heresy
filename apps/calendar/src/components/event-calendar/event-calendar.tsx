@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Temporal } from "temporal-polyfill";
+import type { Temporal } from "temporal-polyfill";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";

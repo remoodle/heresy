@@ -73,7 +73,6 @@ export default defineConfig({
       "unicorn/prefer-top-level-await": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "typescript/no-unsafe-member-access": "off",
-      "typescript/consistent-type-imports": "off",
       "react/set-state-in-effect": "off",
       "typescript/only-throw-error": "off",
       "typescript/no-unsafe-argument": "off",
