@@ -60,12 +60,15 @@ export default defineConfig({
     ],
     rules: {
       "oxc/no-accumulating-spread": "error",
+      // Server modules are also type-checked by apps/calendar (via the `@heresy/server/api`
+      // path) with `noUncheckedIndexedAccess`, which the server's own tsconfig leaves off.
+      // Assertions this rule calls unnecessary there are required in the calendar build.
+      "typescript/no-unnecessary-type-assertion": "off",
       // Temporarily off while adopting @cloudflare/oxlint-config; each rule is
       // re-enabled (or justified) in its own follow-up commit.
       curly: "off",
       "typescript/no-non-null-assertion": "off",
       "import/no-namespace": "off",
-      "typescript/no-unnecessary-type-assertion": "off",
       "@nkzw/no-instanceof": "off",
       "unicorn/consistent-function-scoping": "off",
       "unicorn/prefer-top-level-await": "off",
