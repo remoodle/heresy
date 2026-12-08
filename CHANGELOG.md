@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.4](https://github.com/remoodle/heresy/compare/remoodle-v2.0.3...remoodle-v2.0.4) (2026-12-08)
+
+
+### Miscellaneous Chores
+
+* replace vendored anti-slop with @cloudflare/oxlint-config ([#593](https://github.com/remoodle/heresy/issues/593)) ([cb17f35](https://github.com/remoodle/heresy/commit/cb17f350ada14a8482c1afc3c5d8432d7160cda2))
+
 ## [2.0.3](https://github.com/remoodle/heresy/compare/remoodle-v2.0.2...remoodle-v2.0.3) (2026-12-07)
 
 
