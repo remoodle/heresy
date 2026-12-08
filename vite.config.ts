@@ -73,7 +73,6 @@ export default defineConfig({
       "@nkzw/no-instanceof": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "typescript/only-throw-error": "off",
-      "react-hooks/exhaustive-deps": "off",
     },
     overrides: [
       {

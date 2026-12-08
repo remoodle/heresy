@@ -58,6 +58,7 @@ export function TimeGridView({
 
     grid.scrollTop = gridMinutes(now) * PX_PER_MINUTE - grid.clientHeight / 2;
     // Only when the shown week changes, not every minute.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [showsToday]);
 
   return (
