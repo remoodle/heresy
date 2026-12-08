@@ -77,7 +77,6 @@ export default defineConfig({
       "typescript/only-throw-error": "off",
       "typescript/no-unsafe-argument": "off",
       "react-hooks/exhaustive-deps": "off",
-      "react/button-has-type": "off",
       "typescript/no-unsafe-assignment": "off",
     },
     overrides: [
