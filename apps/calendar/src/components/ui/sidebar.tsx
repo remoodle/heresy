@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
 import { Slot } from "radix-ui";
@@ -301,6 +302,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
 
   return (
     <button
+      type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
@@ -496,7 +498,9 @@ function useRowHighlight(isActive: boolean) {
       onPointerLeave: clear,
       onFocus: (event: React.FocusEvent<HTMLElement>) => {
         // Keyboard focus moves the same highlight; a mouse click does not.
-        if (event.currentTarget.matches(":focus-visible")) setHighlighted(id);
+        if (event.currentTarget.matches(":focus-visible")) {
+          setHighlighted(id);
+        }
       },
       onBlur: clear,
     },

@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { THEME_STORAGE_KEY, type ThemePreference } from "@/lib/theme";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
+import type { ThemePreference } from "@/lib/theme";
 
 const CHANGE_EVENT = "remoodle-theme-change";
 
@@ -36,8 +37,11 @@ export function useTheme() {
   const resolved = preference === "system" ? (systemDark ? "dark" : "light") : preference;
 
   const setPreference = useCallback((next: ThemePreference) => {
-    if (next === "system") localStorage.removeItem(THEME_STORAGE_KEY);
-    else localStorage.setItem(THEME_STORAGE_KEY, next);
+    if (next === "system") {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } else {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    }
 
     const dark = next === "dark" || (next === "system" && media().matches);
 

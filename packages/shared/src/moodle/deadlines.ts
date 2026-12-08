@@ -8,7 +8,7 @@ export type DeadlineEvent = {
   description?: string;
 };
 
-export function moodleToDeadlineEvents(events: MoodleEvent[]): DeadlineEvent[] {
+export function moodleToDeadlineEvents(events: Array<MoodleEvent>): Array<DeadlineEvent> {
   return events.flatMap((event) =>
     event.kind === "attendance"
       ? []

@@ -15,7 +15,9 @@ export const getSession = createServerFn({ method: "GET" }).handler(async () => 
   const session = await readApi(remoodleApi(token).api.auth.session.$get());
 
   // An expired or revoked token is useless; drop it so later requests skip the round trip.
-  if (token && !session.user) clearSessionToken();
+  if (token && !session.user) {
+    clearSessionToken();
+  }
 
   return session;
 });
@@ -35,14 +37,18 @@ export const startSignIn = createServerFn({ method: "POST" }).handler(async () =
 export const pollSignIn = createServerFn({ method: "POST" }).handler(async () => {
   const pollSecret = readSignInSecret();
 
-  if (!pollSecret) return { status: "expired" as const };
+  if (!pollSecret) {
+    return { status: "expired" as const };
+  }
 
   const result = await readApi(
     remoodleApi().api.auth.telegram.poll.$post({ json: { pollSecret } }),
   );
 
   if (result.status !== "approved") {
-    if (result.status === "expired") clearSignInSecret();
+    if (result.status === "expired") {
+      clearSignInSecret();
+    }
 
     return { status: result.status };
   }
@@ -50,7 +56,9 @@ export const pollSignIn = createServerFn({ method: "POST" }).handler(async () =>
   // Rotate: a session that existed before this sign-in must not outlive it.
   const previous = readSessionToken();
 
-  if (previous) await readApi(remoodleApi(previous).api.auth.logout.$post()).catch(() => {});
+  if (previous) {
+    await readApi(remoodleApi(previous).api.auth.logout.$post()).catch(() => {});
+  }
 
   clearSignInSecret();
   writeSessionToken(result.token, result.expiresAt);
@@ -63,7 +71,9 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
 
   clearSessionToken();
 
-  if (token) await readApi(remoodleApi(token).api.auth.logout.$post());
+  if (token) {
+    await readApi(remoodleApi(token).api.auth.logout.$post());
+  }
 
   return { ok: true };
 });

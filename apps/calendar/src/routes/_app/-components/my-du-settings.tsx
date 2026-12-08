@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { MY_DU_TERMS, type MyDuTerm } from "@heresy/shared/my-du/period";
+import { MY_DU_TERMS } from "@heresy/shared/my-du/period";
+import type { MyDuTerm } from "@heresy/shared/my-du/period";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,12 +56,15 @@ function formatMoment(time: string | number | null) {
     : "Never";
 }
 
+function onError(cause: Error) {
+  toast.error(cause.message);
+}
+
 export function MyDuSettings() {
   const queryClient = useQueryClient();
   const { data, isPending, error } = useQuery(myDuQuery);
   const [dialog, setDialog] = useState<"connect" | "period" | null>(null);
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: myDuQuery.queryKey });
-  const onError = (cause: Error) => toast.error(cause.message);
   const sync = useMutation({ mutationFn: useServerFn(syncMyDu), onSuccess, onError });
   const disconnect = useMutation({ mutationFn: useServerFn(disconnectMyDu), onSuccess, onError });
   const connection = data?.connection;
@@ -224,8 +228,11 @@ function MyDuForm({
       onSubmit={(event) => {
         event.preventDefault();
 
-        if (mode === "connect") connect.mutate({ data: { term, firstWeekStart, callbackUrl } });
-        else change.mutate({ data: { term, firstWeekStart } });
+        if (mode === "connect") {
+          connect.mutate({ data: { term, firstWeekStart, callbackUrl } });
+        } else {
+          change.mutate({ data: { term, firstWeekStart } });
+        }
       }}
     >
       <DialogHeader>
@@ -295,7 +302,9 @@ function MyDuForm({
             onValueChange={(value) => {
               const next = terms.find((item) => item.value === value);
 
-              if (next) setTerm(next.term);
+              if (next) {
+                setTerm(next.term);
+              }
             }}
           >
             <SelectTrigger id="my-du-term" className="w-full">

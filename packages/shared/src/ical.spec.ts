@@ -33,8 +33,9 @@ describe("dated personal calendar exports", () => {
     const title = "Расписание".repeat(20) + "\nInjected";
     const ics = generateCalendarEventsIcal([{ ...event, title }]);
 
-    for (const line of ics.split("\r\n"))
+    for (const line of ics.split("\r\n")) {
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
-    expect(ics.replace(/\r\n /g, "")).toContain("\\nInjected");
+    }
+    expect(ics.replaceAll("\r\n ", "")).toContain(String.raw`\nInjected`);
   });
 });

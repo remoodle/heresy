@@ -21,17 +21,17 @@ function formatDeadlineItem(event: DeadlineEvent): string {
 }
 
 // Reminders and the deadline list share one item format so both read the same.
-function buildDeadlineList(header: string, events: DeadlineEvent[]): string {
+function buildDeadlineList(header: string, events: Array<DeadlineEvent>): string {
   const items = [...events].sort((a, b) => a.timestampMs - b.timestampMs).map(formatDeadlineItem);
 
   return [header, ...items].join("\n\n");
 }
 
-export function buildReminderMessage(events: DeadlineEvent[]): string {
+export function buildReminderMessage(events: Array<DeadlineEvent>): string {
   return buildDeadlineList(bold(m.reminder_header()), events);
 }
 
-export function buildDeadlinesMessage(events: DeadlineEvent[], daysLimit = 14): string {
+export function buildDeadlinesMessage(events: Array<DeadlineEvent>, daysLimit = 14): string {
   const nowMs = Date.now();
   const limitMs = nowMs + daysLimit * 24 * 60 * 60 * 1000;
   const upcoming = events.filter((e) => e.timestampMs > nowMs && e.timestampMs <= limitMs);

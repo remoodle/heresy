@@ -1,11 +1,13 @@
-import { DetailedError, hc, parseResponse, type ClientResponse } from "hono/client";
+import { DetailedError, hc, parseResponse } from "hono/client";
+import type { ClientResponse } from "hono/client";
 import { z } from "zod";
 import { moodleToDeadlineEvents } from "@heresy/shared/moodle/deadlines";
 import type { AppType } from "@heresy/server/api";
 import type { User } from "grammy/types";
 import { config } from "./config";
 
-const errorBody = z.object({ message: z.string() });
+// `DetailedError.detail` is untyped; the API sends `{ message }` as the error body.
+const errorDetail = z.object({ data: z.object({ message: z.string() }) });
 
 /** The server's API, called on behalf of the Telegram user who sent the update. */
 export function server(telegramId: number) {
@@ -28,16 +30,18 @@ export class ServerError extends Error {
 export async function read<Response extends ClientResponse<unknown>>(request: Promise<Response>) {
   try {
     return await parseResponse(request);
-  } catch (cause) {
-    if (!(cause instanceof DetailedError)) throw cause;
+  } catch (error) {
+    if (!(error instanceof DetailedError)) {
+      throw error;
+    }
 
-    const body = errorBody.safeParse(cause.detail?.data);
+    const body = errorDetail.safeParse(error.detail);
 
     throw new ServerError(
-      Number(cause.statusCode),
-      body.success ? body.data.message : cause.message,
+      Number(error.statusCode),
+      body.success ? body.data.data.message : error.message,
       {
-        cause,
+        cause: error,
       },
     );
   }
@@ -54,7 +58,9 @@ export async function findAccount(telegramId: number) {
   try {
     return await read(server(telegramId).account.$get());
   } catch (error) {
-    if (error instanceof ServerError && error.status === 404) return null;
+    if (error instanceof ServerError && error.status === 404) {
+      return null;
+    }
 
     throw error;
   }

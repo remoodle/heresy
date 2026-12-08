@@ -26,7 +26,7 @@ export function getDayName(date: Date): string {
   return DAY_NAMES[date.getDay()]!;
 }
 
-export function getRemainingDaysOfWeek(date: Date): string[] {
+export function getRemainingDaysOfWeek(date: Date): Array<string> {
   const todayIndex = WEEK_DAY_ORDER.indexOf(getDayName(date));
 
   if (todayIndex === -1) {
@@ -42,17 +42,23 @@ export function extractTime(timeStr: string): string {
   return parts.length === 2 ? parts[1]! : timeStr;
 }
 
-export function getScheduleForDay<T extends ScheduleItem>(items: T[], dayName: string): T[] {
+export function getScheduleForDay<T extends ScheduleItem>(
+  items: Array<T>,
+  dayName: string,
+): Array<T> {
   return items
     .filter((item) => item.start.startsWith(dayName))
     .sort((a, b) => extractTime(a.start).localeCompare(extractTime(b.start)));
 }
 
-export function getScheduleForDays<T extends ScheduleItem>(items: T[], dayNames: string[]): T[] {
+export function getScheduleForDays<T extends ScheduleItem>(
+  items: Array<T>,
+  dayNames: Array<string>,
+): Array<T> {
   return dayNames.flatMap((dayName) => getScheduleForDay(items, dayName));
 }
 
-export function hasRemainingClassesThisWeek(items: ScheduleItem[], date: Date): boolean {
+export function hasRemainingClassesThisWeek(items: Array<ScheduleItem>, date: Date): boolean {
   return getScheduleForDays(items, getRemainingDaysOfWeek(date)).length > 0;
 }
 
@@ -105,7 +111,7 @@ function canMergeScheduleItems(current: ScheduleItem, next: ScheduleItem) {
   return gap >= 0 && gap <= SLOT_BREAK_THRESHOLD_MINUTES;
 }
 
-export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: T[]): T[] {
+export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: Array<T>): Array<T> {
   if (items.length < 2) {
     return items;
   }
@@ -135,10 +141,10 @@ export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: T[]): 
     return toMinutes(aStart) - toMinutes(bStart);
   });
 
-  const merged: T[] = [];
+  const merged: Array<T> = [];
 
   for (const item of sortedItems) {
-    const previous = merged[merged.length - 1];
+    const previous = merged.at(-1);
 
     if (!previous || !canMergeScheduleItems(previous, item)) {
       merged.push({ ...item });
@@ -153,10 +159,10 @@ export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: T[]): 
 
 // Bot messages are a weekly view of dated personal events, not a repeating source timetable.
 export function toWeeklySchedule<T extends { start: string; end: string }>(
-  items: T[],
+  items: Array<T>,
   now: Date,
   weekOffset = 0,
-): T[] {
+): Array<T> {
   const local = new Date(now.getTime() + 5 * 60 * 60_000);
 
   const monday = new Date(

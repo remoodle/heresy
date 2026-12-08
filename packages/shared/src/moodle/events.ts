@@ -23,11 +23,11 @@ export const defaultMoodleFilters = (): MoodleFilters => ({
   other: true,
 });
 
-export function filterMoodle(events: MoodleEvent[], filters = defaultMoodleFilters()) {
+export function filterMoodle(events: Array<MoodleEvent>, filters = defaultMoodleFilters()) {
   return events.filter((event) => filters[event.kind]);
 }
 
-export function moodleToIcalEvents(events: MoodleEvent[]) {
+export function moodleToIcalEvents(events: Array<MoodleEvent>) {
   return events.map((event) => ({
     id: event.id,
     title: event.title,

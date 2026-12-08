@@ -3,11 +3,8 @@ import { Temporal } from "temporal-polyfill";
 import { CalendarPlusIcon } from "lucide-react";
 import { useCallback } from "react";
 import { z } from "zod";
-import {
-  EventCalendar,
-  calendarViews,
-  type CalendarView,
-} from "@/components/event-calendar/event-calendar";
+import { EventCalendar, calendarViews } from "@/components/event-calendar/event-calendar";
+import type { CalendarView } from "@/components/event-calendar/event-calendar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {

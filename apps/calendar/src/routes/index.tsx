@@ -23,7 +23,9 @@ export const Route = createFileRoute("/")({
     // An unreachable API reads as signed out, so the landing page always renders.
     const session = await context.queryClient.ensureQueryData(sessionQuery).catch(() => null);
 
-    if (session?.user) throw redirect({ href: search.next ?? "/calendar" });
+    if (session?.user) {
+      throw redirect({ href: search.next ?? "/calendar" });
+    }
   },
   head: () => ({
     meta: [

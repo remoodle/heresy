@@ -21,13 +21,13 @@
     "db:migrate": "vp run @heresy/server#db:migrate"
   },
   "devDependencies": {
-    "@oxlint/plugins": "catalog:",
-    "oxlint": "catalog:",
+    "@cloudflare/oxlint-config": "catalog:",
+    "@types/node": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "packageManager": "pnpm@11.22.0"
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useTheme } from "@/hooks/use-theme";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { Toaster as Sonner } from "sonner";
+import type { ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
   InfoIcon,

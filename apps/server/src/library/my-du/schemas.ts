@@ -55,7 +55,9 @@ export function parseMyDuResponse<T>(schema: z.ZodType<T>, value: z.input<typeof
   const result = schema.safeParse(value);
 
   // Keep the Zod issues as the cause so sync logs show which field My DU changed.
-  if (!result.success) throw new Error(responseError, { cause: result.error });
+  if (!result.success) {
+    throw new Error(responseError, { cause: result.error });
+  }
 
   return result.data;
 }

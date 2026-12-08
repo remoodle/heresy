@@ -34,7 +34,7 @@ async function main() {
   ]);
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   log
     .withError(error instanceof Error ? error : new Error(String(error)))
     .error("bot startup failed");

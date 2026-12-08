@@ -13,13 +13,10 @@ import {
   MyDuScheduleUnpublishedError,
 } from "./client";
 import { normalizeWeek } from "./schedule";
-import { studyYearOf, type MyDuPeriod } from "@heresy/shared/my-du/period";
-import {
-  credentialsSchema,
-  parseMyDuResponse,
-  termLengthSchema,
-  type MyDuCredentials,
-} from "./schemas";
+import { studyYearOf } from "@heresy/shared/my-du/period";
+import type { MyDuPeriod } from "@heresy/shared/my-du/period";
+import { credentialsSchema, parseMyDuResponse, termLengthSchema } from "./schemas";
+import type { MyDuCredentials } from "./schemas";
 
 const LOGIN_TTL = 10 * 60_000;
 
@@ -156,7 +153,9 @@ export async function changePeriod(userId: number, period: MyDuPeriod) {
   const row = await database.myDu.findConnection(userId);
 
   // Without a working login the old classes would be cleared with nothing to replace them.
-  if (!row?.credentials) throw new UserFacingError("Reconnect My DU to change the period.");
+  if (!row?.credentials) {
+    throw new UserFacingError("Reconnect My DU to change the period.");
+  }
 
   await database.myDu.updateSettings(userId, toSettings(period));
   await syncSchedule(userId);
@@ -185,7 +184,9 @@ export async function readSchedule(userId: number) {
 export async function requestSync(userId: number) {
   const row = await database.myDu.findConnection(userId);
 
-  if (!row?.credentials) throw new UserFacingError("Connect My DU first.");
+  if (!row?.credentials) {
+    throw new UserFacingError("Connect My DU first.");
+  }
 
   if (!row.lastAttemptAt || row.lastAttemptAt.getTime() < Date.now() - MANUAL_SYNC_COOLDOWN) {
     await syncSchedule(userId);
@@ -200,7 +201,9 @@ export async function syncSchedule(userId: number) {
   const row = await database.myDu.acquireSyncLease(userId, now, leaseUntil);
 
   if (!row?.credentials) {
-    if (row) await database.myDu.releaseSyncLease(userId, leaseUntil);
+    if (row) {
+      await database.myDu.releaseSyncLease(userId, leaseUntil);
+    }
 
     return;
   }
@@ -220,7 +223,7 @@ export async function syncSchedule(userId: number) {
       ),
     );
 
-    const events: ScheduleItem[] = [];
+    const events: Array<ScheduleItem> = [];
 
     for (let week = 1; week <= setting.value; week++) {
       let data;
@@ -237,7 +240,9 @@ export async function syncSchedule(userId: number) {
         });
       } catch (error) {
         // An unpublished week has no classes, e.g. after a student's courses are closed.
-        if (error instanceof MyDuScheduleUnpublishedError) continue;
+        if (error instanceof MyDuScheduleUnpublishedError) {
+          continue;
+        }
         throw error;
       }
 

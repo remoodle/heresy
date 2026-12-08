@@ -4,8 +4,8 @@ import {
   applyScheduleFilters,
   DEFAULT_SCHEDULE_FILTERS,
   normalizeScheduleFilters,
-  type ScheduleFilters,
 } from "@heresy/shared/schedule/filters";
+import type { ScheduleFilters } from "@heresy/shared/schedule/filters";
 import {
   getDayName,
   getScheduleForDay,
@@ -20,10 +20,10 @@ const CRON_WINDOW_MINUTES = 10;
 type Input = {
   userId: number;
   telegramId: number;
-  excludedCourses: string[];
+  excludedCourses: Array<string>;
   scheduleFilters: ScheduleFilters | null;
   digestTime: string;
-  digestWeekdays: number[];
+  digestWeekdays: Array<number>;
 };
 
 function timeToMinutes(time: string): number | null {

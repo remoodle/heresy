@@ -4,8 +4,8 @@ import {
   applyScheduleFilters,
   normalizeScheduleFilters,
   DEFAULT_SCHEDULE_FILTERS,
-  type ScheduleFilters,
 } from "@heresy/shared/schedule/filters";
+import type { ScheduleFilters } from "@heresy/shared/schedule/filters";
 import { mergeAdjacentScheduleItems } from "@heresy/shared/schedule/week";
 import { hatchet } from "../hatchet-client";
 import { telegramNotify } from "../telegram-notify";
@@ -13,7 +13,7 @@ import { telegramNotify } from "../telegram-notify";
 type Input = {
   userId: number;
   telegramId: number;
-  excludedCourses: string[];
+  excludedCourses: Array<string>;
   scheduleFilters: ScheduleFilters | null;
   scheduleReminderOffset: string;
 };
@@ -56,13 +56,17 @@ export const scheduleReminderCheckUser = hatchet.task<Input>({
     const upcoming = items.flatMap((item) => {
       const startMs = scheduleItemStartToMs(item.start);
 
-      if (startMs === null) return [];
+      if (startMs === null) {
+        return [];
+      }
 
-      if (startMs <= nowMs || startMs > windowEndMs) return [];
+      if (startMs <= nowMs || startMs > windowEndMs) {
+        return [];
+      }
       const dateStr = almatyDateStr(startMs);
       const eventId = `sched:${item.id}:${dateStr}`;
 
-      return [{ item, startMs, eventId, minsUntil: Math.round((startMs - nowMs) / 60000) }];
+      return [{ item, startMs, eventId, minsUntil: Math.round((startMs - nowMs) / 60_000) }];
     });
 
     if (upcoming.length === 0) {

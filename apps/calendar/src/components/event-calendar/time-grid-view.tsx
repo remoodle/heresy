@@ -30,8 +30,8 @@ export function TimeGridView({
   events,
   now: pinnedNow,
 }: {
-  days: Temporal.PlainDate[];
-  events: CalendarEvent[];
+  days: Array<Temporal.PlainDate>;
+  events: Array<CalendarEvent>;
   now?: Temporal.PlainDateTime;
 }) {
   const liveNow = useNow();
@@ -52,10 +52,13 @@ export function TimeGridView({
   useEffect(() => {
     const grid = scroller.current;
 
-    if (!grid || !showsToday) return;
+    if (!grid || !showsToday) {
+      return;
+    }
 
     grid.scrollTop = gridMinutes(now) * PX_PER_MINUTE - grid.clientHeight / 2;
     // Only when the shown week changes, not every minute.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [showsToday]);
 
   return (

@@ -8,7 +8,7 @@ export function normalizeWeek(
   value: Parameters<typeof parseMyDuResponse>[1],
   settings: ScheduleSettings,
   week: number,
-): ScheduleItem[] {
+): Array<ScheduleItem> {
   const data = parseMyDuResponse(scheduleWeekSchema, value);
 
   if (
@@ -24,12 +24,16 @@ export function normalizeWeek(
   return data.slots.flatMap((slot) => {
     const date = monday.add({ days: slot.weekDay.id - 1 }).toString();
 
-    return slot.items.flatMap((item): ScheduleItem[] => {
-      if (item.uid === null) return [];
+    return slot.items.flatMap((item): Array<ScheduleItem> => {
+      if (item.uid === null) {
+        return [];
+      }
 
       const match = item.classTime.title.match(/^(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})$/);
 
-      if (!match) throw new Error("Unexpected My DU lesson time.");
+      if (!match) {
+        throw new Error("Unexpected My DU lesson time.");
+      }
 
       const start = Temporal.PlainTime.from(match[1]!.padStart(5, "0")).toString({
         smallestUnit: "minute",
@@ -39,7 +43,9 @@ export function normalizeWeek(
         smallestUnit: "minute",
       });
 
-      if (end <= start) throw new Error("Unexpected My DU lesson duration.");
+      if (end <= start) {
+        throw new Error("Unexpected My DU lesson duration.");
+      }
 
       return [
         {

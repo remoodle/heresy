@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import { defaultCourseFilter, defaultFilters, filterSchedule, type ScheduleItem } from "./items";
+import { defaultCourseFilter, defaultFilters, filterSchedule } from "./items";
+import type { ScheduleItem } from "./items";
 
 const lecture: ScheduleItem = {
   id: "lecture",

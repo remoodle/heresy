@@ -4,7 +4,7 @@ import type { DB } from "../index";
 import { calendarEvents } from "../schema";
 
 export function createCalendarEventsRepository(db: DB) {
-  async function listByUserId(userId: number): Promise<DeadlineEvent[]> {
+  async function listByUserId(userId: number): Promise<Array<DeadlineEvent>> {
     const rows = await db.select().from(calendarEvents).where(eq(calendarEvents.userId, userId));
 
     return rows.map((row) => ({
@@ -17,7 +17,7 @@ export function createCalendarEventsRepository(db: DB) {
   }
 
   // Mirrors the latest Moodle feed: upserts current events and drops the ones that disappeared.
-  async function replaceForUser(userId: number, events: DeadlineEvent[]) {
+  async function replaceForUser(userId: number, events: Array<DeadlineEvent>) {
     await db.transaction(async (tx) => {
       if (events.length > 0) {
         await tx

@@ -57,7 +57,9 @@ export const auth = new Hono<AppEnv>()
   .post("/logout", async (c) => {
     const token = readSessionToken(c);
 
-    if (token) await endSession(token);
+    if (token) {
+      await endSession(token);
+    }
 
     return c.json({ ok: true }, 200);
   });

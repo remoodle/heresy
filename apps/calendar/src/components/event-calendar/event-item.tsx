@@ -7,9 +7,13 @@ import type { CalendarEvent } from "@/lib/calendar-events";
 import { eventKinds } from "@/lib/event-kinds";
 
 function timeLabel(event: CalendarEvent) {
-  if (event.deadline) return `Due ${event.deadline}`;
+  if (event.deadline) {
+    return `Due ${event.deadline}`;
+  }
 
-  if (event.dateRow) return "All day";
+  if (event.dateRow) {
+    return "All day";
+  }
 
   return `${formatTime(event.start)} – ${formatTime(event.end)}`;
 }

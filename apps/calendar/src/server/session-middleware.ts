@@ -9,7 +9,9 @@ import { readSessionToken } from "./session.server";
 export const sessionMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const token = readSessionToken();
 
-  if (!token) throw new Error("Sign in to continue.");
+  if (!token) {
+    throw new Error("Sign in to continue.");
+  }
 
   return next({ context: { api: remoodleApi(token).api } });
 });

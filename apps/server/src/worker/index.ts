@@ -32,7 +32,7 @@ async function main() {
   await worker.start();
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   log
     .withError(error instanceof Error ? error : new Error(String(error)))
     .error("worker startup failed");

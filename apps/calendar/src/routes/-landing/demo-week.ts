@@ -11,7 +11,7 @@ type DemoEntry = [
 ];
 
 // A believable AITU week for the hero pane. Days are offsets from Monday.
-const entries: DemoEntry[] = [
+const entries: Array<DemoEntry> = [
   [0, "09:00", "10:50", "lecture", "Algorithms and data structures", "C1.2.248"],
   [0, "11:00", "11:50", "practice", "Calculus II", "C1.3.361"],
   [1, "10:00", "11:50", "online", "Databases", "Online"],
@@ -23,7 +23,7 @@ const entries: DemoEntry[] = [
   [4, "10:00", "11:50", "practice", "Calculus II", "C1.3.361"],
 ];
 
-export function demoWeek(monday: Temporal.PlainDate): CalendarEvent[] {
+export function demoWeek(monday: Temporal.PlainDate): Array<CalendarEvent> {
   const classes = entries.map(([day, from, to, kind, title, location], index) => {
     const date = monday.add({ days: day });
 

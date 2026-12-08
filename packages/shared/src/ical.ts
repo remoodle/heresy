@@ -23,11 +23,11 @@ export function mergeAdjacentCalendarEvents<
     location?: string;
     calendarId?: string;
   },
->(events: T[]): T[] {
-  const result: T[] = [];
+>(events: Array<T>): Array<T> {
+  const result: Array<T> = [];
 
   for (const event of [...events].sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""))) {
-    const previous = result[result.length - 1];
+    const previous = result.at(-1);
 
     const gap =
       previous?.end && event.start
@@ -45,9 +45,11 @@ export function mergeAdjacentCalendarEvents<
       previous.calendarId === event.calendarId &&
       gap >= 0 &&
       gap <= 15
-    )
+    ) {
       previous.end = event.end;
-    else result.push({ ...event });
+    } else {
+      result.push({ ...event });
+    }
   }
 
   return result;
@@ -55,15 +57,15 @@ export function mergeAdjacentCalendarEvents<
 
 function escapeText(value: string) {
   return value
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,");
+    .replaceAll("\\", String.raw`\\`)
+    .replaceAll(/\r?\n/g, String.raw`\n`)
+    .replaceAll(";", String.raw`\;`)
+    .replaceAll(",", String.raw`\,`);
 }
 
 // RFC 5545 folds by UTF-8 octets, not JS string length.
 function fold(line: string) {
-  const lines: string[] = [];
+  const lines: Array<string> = [];
   let part = "";
   let size = 0;
 
@@ -85,7 +87,7 @@ function fold(line: string) {
   return lines.join("\r\n");
 }
 
-export function scheduleToCalendarEvents(items: ScheduleItem[]): IcalCalendarEvent[] {
+export function scheduleToCalendarEvents(items: Array<ScheduleItem>): Array<IcalCalendarEvent> {
   return items.map((item) => ({
     id: item.id,
     title: item.courseName,
@@ -96,8 +98,16 @@ export function scheduleToCalendarEvents(items: ScheduleItem[]): IcalCalendarEve
   }));
 }
 
+/** Formats an Almaty wall-clock "YYYY-MM-DD HH:mm" as an iCal UTC timestamp. */
+function timestamp(value: string) {
+  return new Date(value.replace(" ", "T") + "+05:00")
+    .toISOString()
+    .replaceAll(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
+}
+
 export function generateCalendarEventsIcal(
-  events: IcalCalendarEvent[],
+  events: Array<IcalCalendarEvent>,
   rangeStart?: Date | string,
   rangeEnd?: Date | string,
 ) {
@@ -111,15 +121,9 @@ export function generateCalendarEventsIcal(
     "X-WR-TIMEZONE:Asia/Almaty",
   ];
 
-  const timestamp = (value: string) =>
-    new Date(value.replace(" ", "T") + "+05:00")
-      .toISOString()
-      .replace(/[-:]/g, "")
-      .replace(/\.\d{3}Z$/, "Z");
-
   const stamp = new Date()
     .toISOString()
-    .replace(/[-:]/g, "")
+    .replaceAll(/[-:]/g, "")
     .replace(/\.\d{3}Z$/, "Z");
 
   for (const event of events) {
@@ -130,18 +134,22 @@ export function generateCalendarEventsIcal(
 
     const endDate = rangeEnd instanceof Date ? rangeEnd.toISOString().slice(0, 10) : rangeEnd;
 
-    if (startDate && date < startDate) continue;
+    if (startDate && date < startDate) {
+      continue;
+    }
 
-    if (endDate && date > endDate) continue;
+    if (endDate && date > endDate) {
+      continue;
+    }
     lines.push(
       "BEGIN:VEVENT",
       `UID:${escapeText(String(event.id))}@calendar.remoodle.app`,
       `DTSTAMP:${stamp}`,
       event.allDay
-        ? `DTSTART;VALUE=DATE:${event.start.replace(/-/g, "")}`
+        ? `DTSTART;VALUE=DATE:${event.start.replaceAll("-", "")}`
         : `DTSTART:${timestamp(event.start)}`,
       event.allDay
-        ? `DTEND;VALUE=DATE:${(event.end ?? event.start).replace(/-/g, "")}`
+        ? `DTEND;VALUE=DATE:${(event.end ?? event.start).replaceAll("-", "")}`
         : `DTEND:${timestamp(event.end ?? event.start)}`,
       `SUMMARY:${escapeText(event.title)}`,
       `DESCRIPTION:${escapeText(event.description)}`,

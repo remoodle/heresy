@@ -1,12 +1,8 @@
 import { Composer, InlineKeyboard } from "grammy";
 import type { Context } from "../context";
 import { m } from "../i18n/messages.js";
-import {
-  MY_DU_TERMS,
-  parseFirstWeekStart,
-  type MyDuPeriod,
-  type MyDuTerm,
-} from "@heresy/shared/my-du/period";
+import { MY_DU_TERMS, parseFirstWeekStart } from "@heresy/shared/my-du/period";
+import type { MyDuPeriod, MyDuTerm } from "@heresy/shared/my-du/period";
 import { START_PAYLOADS } from "@heresy/shared/telegram-bot";
 import { isUserFacing, read, registerAccount, server } from "../server";
 import { bold, italic } from "../format/telegram-html";
@@ -156,7 +152,9 @@ const feature = composer.chatType("private");
 feature.command("mydu", (ctx) => showStatus(ctx, "reply"));
 
 feature.command("start", async (ctx, next) => {
-  if (ctx.match !== START_PAYLOADS.myDu) return next();
+  if (ctx.match !== START_PAYLOADS.myDu) {
+    return next();
+  }
   await showStatus(ctx, "reply");
 });
 
@@ -216,7 +214,9 @@ feature.callbackQuery(myDuSyncCallback.filter(), async (ctx) => {
   try {
     await read((await myDu(ctx)).sync.$post());
   } catch (error) {
-    if (!isUserFacing(error)) throw error;
+    if (!isUserFacing(error)) {
+      throw error;
+    }
   }
 
   await showStatus(ctx, "edit");
@@ -248,7 +248,9 @@ feature.on("message:text", async (ctx, next) => {
   const setup = ctx.session.myDuSetup;
 
   // Commands keep working mid-setup; `start` and `update` clear the setup themselves.
-  if (!setup || ctx.message.text.startsWith("/")) return next();
+  if (!setup || ctx.message.text.startsWith("/")) {
+    return next();
+  }
 
   const text = ctx.message.text.trim();
   const api = await myDu(ctx);
@@ -287,7 +289,9 @@ feature.on("message:text", async (ctx, next) => {
   try {
     await read(api.connect.$post({ json: { callbackUrl: text, ...setup.period } }));
   } catch (error) {
-    if (!isUserFacing(error)) throw error;
+    if (!isUserFacing(error)) {
+      throw error;
+    }
 
     await progress.editText(error.message, {
       reply_markup: new InlineKeyboard()

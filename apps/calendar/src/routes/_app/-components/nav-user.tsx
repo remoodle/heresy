@@ -28,7 +28,7 @@ const themes = [
   ["system", "Match system"],
   ["light", "Light"],
   ["dark", "Dark"],
-] as const satisfies [ThemePreference, string][];
+] as const satisfies Array<[ThemePreference, string]>;
 
 export function NavUser() {
   const { user } = useRouteContext({ from: "/_app" });
@@ -98,7 +98,9 @@ export function NavUser() {
                     onValueChange={(value) => {
                       const next = themes.find(([theme]) => theme === value);
 
-                      if (next) setPreference(next[0]);
+                      if (next) {
+                        setPreference(next[0]);
+                      }
                     }}
                   >
                     {themes.map(([value, label]) => (

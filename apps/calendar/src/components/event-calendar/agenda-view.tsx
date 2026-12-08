@@ -19,7 +19,7 @@ export function AgendaView({
   events,
 }: {
   date: Temporal.PlainDate;
-  events: CalendarEvent[];
+  events: Array<CalendarEvent>;
 }) {
   const today = useNow().toPlainDate();
 

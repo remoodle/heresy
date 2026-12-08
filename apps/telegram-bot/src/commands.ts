@@ -1,7 +1,7 @@
 import type { BotCommand } from "grammy/types";
 import { m } from "./i18n/messages.js";
 
-export const BOT_COMMANDS: BotCommand[] = [
+export const BOT_COMMANDS: Array<BotCommand> = [
   { command: "start", description: m.command_open_menu() },
   { command: "deadlines", description: m.command_show_deadlines() },
   { command: "ds", description: m.command_show_deadlines_short() },

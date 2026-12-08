@@ -41,16 +41,16 @@ export function createBot(token: string) {
     await ctx.answerCallbackQuery();
   });
 
-  bot.catch((err) => {
+  bot.catch((error) => {
     logger
       .withMetadata({
         module: "bot",
         operation: "update",
-        update: err.ctx.update,
+        update: error.ctx.update,
       })
-      .withError(err.error instanceof Error ? err.error : new Error(String(err.error)))
+      .withError(error.error instanceof Error ? error.error : new Error(String(error.error)))
       .error("bot update failed");
-    err.ctx.answerCallbackQuery().catch(() => {});
+    error.ctx.answerCallbackQuery().catch(() => {});
   });
 
   return bot;

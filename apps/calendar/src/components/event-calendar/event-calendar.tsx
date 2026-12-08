@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Temporal } from "temporal-polyfill";
+import type { Temporal } from "temporal-polyfill";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -31,13 +31,17 @@ const steps = {
 } as const satisfies Record<CalendarView, Temporal.DurationLike>;
 
 function title(view: CalendarView, date: Temporal.PlainDate) {
-  if (view === "day") return formatDay(date, { weekday: "long", day: "numeric", month: "long" });
+  if (view === "day") {
+    return formatDay(date, { weekday: "long", day: "numeric", month: "long" });
+  }
 
-  if (view === "month") return formatDay(date, { month: "long", year: "numeric" });
+  if (view === "month") {
+    return formatDay(date, { month: "long", year: "numeric" });
+  }
 
   const days = view === "week" ? weekDays(date) : [date, date.add({ days: AGENDA_DAYS - 1 })];
   const first = days[0]!;
-  const last = days[days.length - 1]!;
+  const last = days.at(-1)!;
 
   return first.month === last.month
     ? formatDay(first, { month: "long", year: "numeric" })
@@ -59,7 +63,7 @@ export function EventCalendar({
 }: {
   view: CalendarView;
   date: Temporal.PlainDate;
-  events: CalendarEvent[];
+  events: Array<CalendarEvent>;
   onNavigate: (next: Navigation) => void;
   // Toolbar controls owned by the page, such as the sidebar trigger.
   leading?: ReactNode;
@@ -80,8 +84,11 @@ export function EventCalendar({
 
       const shortcut = shortcuts.get(event.key);
 
-      if (event.key === "t") onNavigate({ date: today() });
-      else if (shortcut) onNavigate({ view: shortcut });
+      if (event.key === "t") {
+        onNavigate({ date: today() });
+      } else if (shortcut) {
+        onNavigate({ view: shortcut });
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -132,7 +139,9 @@ export function EventCalendar({
           onValueChange={(value) => {
             const next = calendarViews.find((item) => item === value);
 
-            if (next) onNavigate({ view: next });
+            if (next) {
+              onNavigate({ view: next });
+            }
           }}
         >
           {calendarViews.map((item) => (

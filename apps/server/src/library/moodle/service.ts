@@ -7,7 +7,7 @@ import { fetchMoodleFeed, validateMoodleUrl } from "./feed";
 // Only the export URL is persisted; the web calendar and the bot read live events.
 export async function readMoodle(moodleCalendarUrl: string | null) {
   if (!moodleCalendarUrl) {
-    const events: MoodleEvent[] = [];
+    const events: Array<MoodleEvent> = [];
 
     return { connected: false, events, fetchedAt: null };
   }
@@ -37,7 +37,7 @@ export async function connectMoodle(userId: number, input: string) {
     throw new UserFacingError("Use the calendar export URL from AITU Moodle.", { cause: error });
   }
 
-  let events: MoodleEvent[];
+  let events: Array<MoodleEvent>;
 
   try {
     events = await fetchMoodleFeed(url);

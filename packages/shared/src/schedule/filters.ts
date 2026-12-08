@@ -53,10 +53,10 @@ export function normalizeScheduleFilters(
 }
 
 export function applyScheduleFilters<T extends ScheduleItem>(
-  items: T[],
+  items: Array<T>,
   filters: ScheduleFilters,
-  excludedCourses: string[],
-): T[] {
+  excludedCourses: Array<string>,
+): Array<T> {
   return items.filter((item) => {
     if (excludedCourses.includes(item.courseName)) {
       return false;

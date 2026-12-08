@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useSearch } from "@tanstack/react-route
 import { Temporal } from "temporal-polyfill";
 import { cn } from "cn";
 import { CalendarDaysIcon, CheckIcon, ChevronRightIcon, Settings2Icon } from "lucide-react";
-import { defaultCourseFilter, type CourseScheduleFilter } from "@heresy/shared/schedule/items";
+import { defaultCourseFilter } from "@heresy/shared/schedule/items";
+import type { CourseScheduleFilter } from "@heresy/shared/schedule/items";
 import { BrandMark } from "@/components/brand-mark";
 import { Calendar } from "@/components/ui/calendar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -95,7 +96,9 @@ function MonthPicker() {
         selected={toDate(selected)}
         defaultMonth={toDate(selected)}
         onSelect={(date) => {
-          if (!date) return;
+          if (!date) {
+            return;
+          }
 
           void navigate({
             to: "/calendar",
@@ -115,7 +118,7 @@ function CalendarToggle({
   onToggle,
   children,
 }: {
-  kinds: EventKind[];
+  kinds: Array<EventKind>;
   visible: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -219,13 +222,15 @@ const courseKinds = [
   ["practice", "Practice"],
   ["online", "Online"],
   ["offline", "In person"],
-] as const satisfies [keyof CourseScheduleFilter, string][];
+] as const satisfies Array<[keyof CourseScheduleFilter, string]>;
 
 function CoursesGroup() {
   const { courses } = useCalendarEvents();
   const { filters, setFilters } = useFilters();
 
-  if (courses.length === 0) return null;
+  if (courses.length === 0) {
+    return null;
+  }
 
   const update = (course: string, key: keyof CourseScheduleFilter) =>
     setFilters((current) => {
