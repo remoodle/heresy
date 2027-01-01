@@ -17,7 +17,7 @@ import {
   scheduleToCalendarEvents,
 } from "@heresy/shared/ical";
 import { filterSchedule } from "@heresy/shared/schedule/items";
-import type { ScheduleFilter } from "@heresy/shared/schedule/items";
+import type { CalendarFilter } from "@heresy/contracts/schedule";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -121,7 +121,7 @@ function IcalExport() {
   const [combine, setCombine] = useState(saved?.combineAdjacentPairs ?? false);
   const [copied, setCopied] = useState(false);
 
-  const current: ScheduleFilter = {
+  const current: CalendarFilter = {
     classes: filters.classes,
     courses: filters.courses,
     ical: { combineAdjacentPairs: combine, startDate, endDate },

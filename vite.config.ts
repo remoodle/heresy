@@ -7,6 +7,7 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
+      ".repos/**",
       "contrib/**",
       "docs/**",
       "junk/**",
@@ -27,7 +28,7 @@ export default defineConfig({
       ".pi/**",
       ".roo/**",
       ".windsurf/**",
-      "**/db/migrations**",
+      "apps/server/migrations/**",
       "CHANGELOG.md",
       "worker-configuration.d.ts",
       "**/routeTree.gen.ts",
@@ -38,6 +39,7 @@ export default defineConfig({
     env: cloudflare.env,
     ignorePatterns: [
       ...cloudflare.ignorePatterns,
+      ".repos/**",
       "contrib/**",
       "docs/**",
       "junk/**",
@@ -60,31 +62,36 @@ export default defineConfig({
     ],
     rules: {
       "oxc/no-accumulating-spread": "error",
-      // Server modules are also type-checked by apps/calendar (via the `@heresy/server/api`
-      // path) with `noUncheckedIndexedAccess`, which the server's own tsconfig leaves off.
-      // Assertions this rule calls unnecessary there are required in the calendar build.
-      "typescript/no-unnecessary-type-assertion": "off",
       // Flags zod's `.catch()` schema fallback (used for search-param parsing) as a promise chain.
       "unicorn/prefer-top-level-await": "off",
       // `!` marks invariants `noUncheckedIndexedAccess` can't see (regex groups, split parts,
       // non-empty week arrays, freshly inserted rows); guards there would be dead branches.
       "typescript/no-non-null-assertion": "off",
       // `instanceof` is the correct narrowing for DOM nodes, `Date` inputs and library error
-      // classes (ZodError, hono's DetailedError), and the rule offers no alternative.
+      // classes (GrammyError), and the rule offers no alternative.
       "@nkzw/no-instanceof": "off",
+      // Effect names its own functions `use…` too; on for the calendar alone, below.
+      "react-hooks/rules-of-hooks": "off",
+      // Effect modules are imported whole, `import * as Effect from "effect/Effect"`.
+      "import/no-namespace": "off",
+      // A helper stays beside the one layer or test that uses it, even when it closes over
+      // nothing there.
+      "unicorn/consistent-function-scoping": "off",
+      // A caught value is named for what it is, since an Effect failure is not an Error.
+      "unicorn/catch-error-name": "off",
+      // Matches `map` by name, so it takes `Effect.map` for an array method.
+      "array-callback-return": "off",
     },
     overrides: [
       {
-        // shadcn primitives keep their upstream shape (`import * as React`, Radix namespaces,
-        // CSS custom properties cast to `React.CSSProperties`) so `shadcn add` diffs stay clean.
+        // shadcn primitives keep their upstream shape (CSS custom properties cast to
+        // `React.CSSProperties`) so `shadcn add` diffs stay clean.
         files: ["apps/calendar/src/components/ui/**"],
-        rules: { "import/no-namespace": "off", "typescript/no-unsafe-type-assertion": "off" },
+        rules: { "typescript/no-unsafe-type-assertion": "off" },
       },
-      {
-        // Test-local factories stay next to the cases that use them.
-        files: ["**/*.{test,spec}.{ts,tsx}"],
-        rules: { "unicorn/consistent-function-scoping": "off" },
-      },
+      { files: ["apps/calendar/**"], rules: { "react-hooks/rules-of-hooks": "error" } },
+      // Printing is a repository script's job.
+      { files: ["scripts/**"], rules: { "no-console": "off" } },
       {
         // TanStack Router control flow throws `redirect()` / `notFound()` objects by design.
         files: ["apps/calendar/src/routes/**"],

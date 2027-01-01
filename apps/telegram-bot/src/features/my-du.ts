@@ -1,11 +1,14 @@
 import { Composer, InlineKeyboard } from "grammy";
-import type { Context } from "../context";
+import type { Context } from "../context.ts";
 import { m } from "../i18n/messages.js";
-import { MY_DU_TERMS, parseFirstWeekStart } from "@heresy/shared/my-du/period";
-import type { MyDuPeriod, MyDuTerm } from "@heresy/shared/my-du/period";
-import { START_PAYLOADS } from "@heresy/shared/telegram-bot";
-import { isUserFacing, read, registerAccount, server } from "../server";
-import { bold, italic } from "../format/telegram-html";
+import { MY_DU_TERMS, MyDuError } from "@heresy/contracts/my-du";
+import type { MyDuPeriod, MyDuSchedule, MyDuTerm } from "@heresy/contracts/my-du";
+import { parseFirstWeekStart } from "@heresy/shared/my-du/period";
+import { START_PAYLOADS } from "@heresy/contracts/bot-rpcs";
+import type { ServerClient } from "../RemoodleServer.ts";
+import type * as Effect from "effect/Effect";
+import { registerAccount } from "../server.ts";
+import { bold, italic } from "../format/telegram-html.ts";
 import {
   myDuCallback,
   myDuDisconnectCallback,
@@ -14,22 +17,21 @@ import {
   myDuSyncCallback,
   myDuTermCallback,
   settingsCallback,
-} from "../callback-data";
+} from "../callback-data.ts";
 
-type Schedule = Awaited<ReturnType<typeof readSchedule>>;
-
-type UserContext = Context & { from: { id: number } };
+type UserContext = Context & { from: NonNullable<Context["from"]> };
 
 // Opening My DU from setup is how many users register, so every call makes sure the account exists.
-async function myDu(ctx: UserContext) {
-  await registerAccount(ctx.from);
+async function callMyDu<A, E>(
+  ctx: UserContext,
+  use: (server: ServerClient) => Effect.Effect<A, E>,
+) {
+  await registerAccount(ctx);
 
-  return server(ctx.from.id)["my-du"];
+  return ctx.callServer(use);
 }
 
-async function readSchedule(ctx: UserContext) {
-  return read((await myDu(ctx)).$get());
-}
+const readSchedule = (ctx: UserContext) => callMyDu(ctx, (server) => server.getSchedule());
 
 const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Almaty",
@@ -41,7 +43,7 @@ function termLabel(term: number) {
   return term === -1 ? m.my_du_term_additional() : m.my_du_term_number({ term });
 }
 
-function buildStatusMessage({ connection, events }: Schedule) {
+function buildStatusMessage({ connection, events }: MyDuSchedule) {
   if (!connection) {
     return [bold(m.my_du_header()), "", m.my_du_intro()].join("\n");
   }
@@ -71,7 +73,7 @@ function buildStatusMessage({ connection, events }: Schedule) {
   return lines.join("\n");
 }
 
-function buildStatusKeyboard({ connection }: Schedule) {
+function buildStatusKeyboard({ connection }: MyDuSchedule) {
   const keyboard = new InlineKeyboard();
 
   if (!connection) {
@@ -134,7 +136,7 @@ async function showStatus(ctx: UserContext, mode: "edit" | "reply") {
 
 async function sendSignIn(ctx: UserContext, period: MyDuPeriod) {
   clearOtherPrompts(ctx);
-  const { url } = await read((await myDu(ctx)).start.$post());
+  const { url } = await callMyDu(ctx, (server) => server.startMyDuSignIn());
   ctx.session.myDuSetup = { step: "link", period };
 
   await ctx.reply(m.my_du_sign_in_prompt(), {
@@ -212,9 +214,9 @@ feature.callbackQuery(myDuSyncCallback.filter(), async (ctx) => {
   await ctx.editMessageText(m.my_du_importing());
 
   try {
-    await read((await myDu(ctx)).sync.$post());
+    await callMyDu(ctx, (server) => server.syncMyDu());
   } catch (error) {
-    if (!isUserFacing(error)) {
+    if (!(error instanceof MyDuError)) {
       throw error;
     }
   }
@@ -239,7 +241,7 @@ feature.callbackQuery(myDuDisconnectCallback.filter(), async (ctx) => {
     return;
   }
 
-  await read((await myDu(ctx)).$delete());
+  await callMyDu(ctx, (server) => server.disconnectMyDu());
   await showStatus(ctx, "edit");
   await ctx.answerCallbackQuery();
 });
@@ -253,7 +255,6 @@ feature.on("message:text", async (ctx, next) => {
   }
 
   const text = ctx.message.text.trim();
-  const api = await myDu(ctx);
 
   if (setup.step === "week_start") {
     const firstWeekStart = parseFirstWeekStart(text);
@@ -265,7 +266,7 @@ feature.on("message:text", async (ctx, next) => {
     }
 
     const period = { term: setup.term, firstWeekStart };
-    const { connection } = await read(api.$get());
+    const { connection } = await readSchedule(ctx);
 
     if (!connection?.connected) {
       await sendSignIn(ctx, period);
@@ -275,7 +276,7 @@ feature.on("message:text", async (ctx, next) => {
 
     ctx.session.myDuSetup = undefined;
     const progress = await ctx.reply(m.my_du_importing());
-    await read(api.period.$put({ json: period }));
+    await callMyDu(ctx, (server) => server.changeMyDuPeriod(period));
     await progress.delete().catch(() => {});
     await showStatus(ctx, "reply");
 
@@ -287,9 +288,9 @@ feature.on("message:text", async (ctx, next) => {
   const progress = await ctx.reply(m.my_du_importing());
 
   try {
-    await read(api.connect.$post({ json: { callbackUrl: text, ...setup.period } }));
+    await callMyDu(ctx, (server) => server.connectMyDu({ callbackUrl: text, ...setup.period }));
   } catch (error) {
-    if (!isUserFacing(error)) {
+    if (!(error instanceof MyDuError)) {
       throw error;
     }
 

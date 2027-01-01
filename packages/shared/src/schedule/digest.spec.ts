@@ -4,7 +4,7 @@ import {
   getAlmatyDateParts,
   isValidDigestTime,
   normalizeDigestWeekdays,
-} from "./digest";
+} from "./digest.ts";
 
 describe("digest settings", () => {
   test("normalizes weekday selections", () => {

@@ -1,4 +1,4 @@
-import type { ScheduleItem } from "./items";
+import type { ScheduleItem } from "@heresy/contracts/schedule";
 
 // Bot views bucket dated items into a weekday-keyed week ("Monday 10:00") with `toWeeklySchedule`.
 
@@ -43,7 +43,7 @@ export function extractTime(timeStr: string): string {
 }
 
 export function getScheduleForDay<T extends ScheduleItem>(
-  items: Array<T>,
+  items: ReadonlyArray<T>,
   dayName: string,
 ): Array<T> {
   return items
@@ -52,13 +52,16 @@ export function getScheduleForDay<T extends ScheduleItem>(
 }
 
 export function getScheduleForDays<T extends ScheduleItem>(
-  items: Array<T>,
-  dayNames: Array<string>,
+  items: ReadonlyArray<T>,
+  dayNames: ReadonlyArray<string>,
 ): Array<T> {
   return dayNames.flatMap((dayName) => getScheduleForDay(items, dayName));
 }
 
-export function hasRemainingClassesThisWeek(items: Array<ScheduleItem>, date: Date): boolean {
+export function hasRemainingClassesThisWeek(
+  items: ReadonlyArray<ScheduleItem>,
+  date: Date,
+): boolean {
   return getScheduleForDays(items, getRemainingDaysOfWeek(date)).length > 0;
 }
 
@@ -111,9 +114,11 @@ function canMergeScheduleItems(current: ScheduleItem, next: ScheduleItem) {
   return gap >= 0 && gap <= SLOT_BREAK_THRESHOLD_MINUTES;
 }
 
-export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: Array<T>): Array<T> {
+export function mergeAdjacentScheduleItems<T extends ScheduleItem>(
+  items: ReadonlyArray<T>,
+): Array<T> {
   if (items.length < 2) {
-    return items;
+    return [...items];
   }
 
   const sortedItems = [...items].sort((a, b) => {
@@ -129,7 +134,7 @@ export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: Array<
       return weekdayDiff;
     }
 
-    // Workers merge dated items ("2026-10-01 19:00") before bucketing them into a week, so the
+    // The server merges dated items ("2026-10-01 19:00") before bucketing them into a week, so the
     // day key is an ISO date rather than a weekday name. Keep each date contiguous, otherwise
     // the same slot from other weeks sorts in between and splits the pair.
     const dayDiff = aStart.weekday.localeCompare(bStart.weekday);
@@ -146,12 +151,11 @@ export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: Array<
   for (const item of sortedItems) {
     const previous = merged.at(-1);
 
-    if (!previous || !canMergeScheduleItems(previous, item)) {
-      merged.push({ ...item });
-      continue;
+    if (previous && canMergeScheduleItems(previous, item)) {
+      merged[merged.length - 1] = { ...previous, end: item.end };
+    } else {
+      merged.push(item);
     }
-
-    previous.end = item.end;
   }
 
   return merged;
@@ -159,7 +163,7 @@ export function mergeAdjacentScheduleItems<T extends ScheduleItem>(items: Array<
 
 // Bot messages are a weekly view of dated personal events, not a repeating source timetable.
 export function toWeeklySchedule<T extends { start: string; end: string }>(
-  items: Array<T>,
+  items: ReadonlyArray<T>,
   now: Date,
   weekOffset = 0,
 ): Array<T> {

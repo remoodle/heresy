@@ -1,11 +1,10 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  pack: {
-    entry: ["src/index.ts"],
-    exports: false,
-    // Shared modules ship as TypeScript source, so they are bundled in; their dependencies are
-    // declared here too because the bundle imports them from this package.
-    deps: { alwaysBundle: [/^@heresy\/shared/] },
+  test: {
+    // `@effect/vitest` imports `vitest`; it must be the runner Vite+ ships, so the package is
+    // bundled with the tests and its import points there.
+    alias: { vitest: "vite-plus/test" },
+    server: { deps: { inline: ["@effect/vitest"] } },
   },
 });

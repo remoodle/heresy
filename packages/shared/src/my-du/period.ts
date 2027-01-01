@@ -1,12 +1,4 @@
 import { Temporal } from "temporal-polyfill";
-import { z } from "zod";
-
-export const MY_DU_TERMS = [1, 2, 3, -1] as const;
-
-// -1 is My DU's id for "Additional period 1".
-export type MyDuTerm = (typeof MY_DU_TERMS)[number];
-
-export type MyDuPeriod = { term: MyDuTerm; firstWeekStart: string };
 
 // Accepts 2026-09-07 or 07.09.2026. Teaching week 1 always starts on a Monday.
 export function parseFirstWeekStart(input: string) {
@@ -25,26 +17,6 @@ export function parseFirstWeekStart(input: string) {
     return null;
   }
 }
-
-// The web API's version of what the bot asks step by step.
-export const myDuPeriodSchema = z.object({
-  term: z.literal(MY_DU_TERMS),
-  firstWeekStart: z.string().transform((value, context) => {
-    const monday = parseFirstWeekStart(value);
-
-    if (!monday) {
-      context.addIssue({ code: "custom", message: "Teaching week 1 must start on a Monday" });
-
-      return z.NEVER;
-    }
-
-    return monday;
-  }),
-});
-
-export const myDuConnectSchema = myDuPeriodSchema.extend({
-  callbackUrl: z.string().trim().min(1).max(20_000),
-});
 
 // My DU names academic years after the calendar year they start in. Every period of a
 // year starts between late August and the following summer, so August is the boundary.

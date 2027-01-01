@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { readApi, remoodleApi } from "./remoodle-api.server";
+import { callServer } from "./remoodle.server";
 import {
   clearSessionToken,
   clearSignInSecret,
@@ -12,7 +12,7 @@ import {
 /** The signed-in user, or `null`, plus the bot links the calendar points to. */
 export const getSession = createServerFn({ method: "GET" }).handler(async () => {
   const token = readSessionToken();
-  const session = await readApi(remoodleApi(token).api.auth.session.$get());
+  const session = await callServer(token, (server) => server.getSession());
 
   // An expired or revoked token is useless; drop it so later requests skip the round trip.
   if (token && !session.user) {
@@ -27,7 +27,9 @@ export const getSession = createServerFn({ method: "GET" }).handler(async () => 
  * the approval stays in an httpOnly cookie, so a script on the page can never claim the session.
  */
 export const startSignIn = createServerFn({ method: "POST" }).handler(async () => {
-  const { pollSecret, url, expiresAt } = await readApi(remoodleApi().api.auth.telegram.$post());
+  const { pollSecret, url, expiresAt } = await callServer(undefined, (server) =>
+    server.startSignIn(),
+  );
 
   writeSignInSecret(pollSecret, expiresAt);
 
@@ -41,9 +43,7 @@ export const pollSignIn = createServerFn({ method: "POST" }).handler(async () =>
     return { status: "expired" as const };
   }
 
-  const result = await readApi(
-    remoodleApi().api.auth.telegram.poll.$post({ json: { pollSecret } }),
-  );
+  const result = await callServer(undefined, (server) => server.pollSignIn({ pollSecret }));
 
   if (result.status !== "approved") {
     if (result.status === "expired") {
@@ -57,7 +57,7 @@ export const pollSignIn = createServerFn({ method: "POST" }).handler(async () =>
   const previous = readSessionToken();
 
   if (previous) {
-    await readApi(remoodleApi(previous).api.auth.logout.$post()).catch(() => {});
+    await callServer(previous, (server) => server.signOut()).catch(() => {});
   }
 
   clearSignInSecret();
@@ -72,7 +72,7 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
   clearSessionToken();
 
   if (token) {
-    await readApi(remoodleApi(token).api.auth.logout.$post());
+    await callServer(token, (server) => server.signOut());
   }
 
   return { ok: true };

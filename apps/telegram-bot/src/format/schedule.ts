@@ -1,6 +1,6 @@
 import { m } from "../i18n/messages.js";
-import { bold } from "./telegram-html";
-import type { ScheduleItem } from "@heresy/shared/schedule/items";
+import { bold } from "./telegram-html.ts";
+import type { ScheduleItem } from "@heresy/contracts/schedule";
 import {
   WEEK_DAY_ORDER,
   extractTime,
@@ -40,7 +40,9 @@ export function classifyScheduleItem(item: Pick<ScheduleItem, "type" | "isOnline
   return item.isOnline ? "online class" : "class";
 }
 
-export function buildClassBreakdown(items: Array<Pick<ScheduleItem, "type" | "isOnline">>): string {
+export function buildClassBreakdown(
+  items: ReadonlyArray<Pick<ScheduleItem, "type" | "isOnline">>,
+): string {
   const counts = new Map<ClassKind, number>();
 
   for (const item of items) {
@@ -74,7 +76,10 @@ function formatScheduleItem(item: ScheduleItem): string {
   });
 }
 
-function formatDays(items: Array<ScheduleItem>, dayNames: Array<string>): Array<string> {
+function formatDays(
+  items: ReadonlyArray<ScheduleItem>,
+  dayNames: ReadonlyArray<string>,
+): Array<string> {
   const sections: Array<string> = [];
 
   for (const dayName of dayNames) {
@@ -90,7 +95,7 @@ function formatDays(items: Array<ScheduleItem>, dayNames: Array<string>): Array<
   return sections;
 }
 
-export function buildTodayScheduleMessage(items: Array<ScheduleItem>, date: Date): string {
+export function buildTodayScheduleMessage(items: ReadonlyArray<ScheduleItem>, date: Date): string {
   const dayItems = getScheduleForDay(items, getDayName(date));
 
   const dateStr = date.toLocaleDateString("en-GB", {
@@ -119,7 +124,7 @@ export function buildTodayScheduleMessage(items: Array<ScheduleItem>, date: Date
   return parts.join("\n").trim();
 }
 
-export function buildWeeklyScheduleMessage(items: Array<ScheduleItem>, date: Date): string {
+export function buildWeeklyScheduleMessage(items: ReadonlyArray<ScheduleItem>, date: Date): string {
   const sections = formatDays(items, getRemainingDaysOfWeek(date));
   const header = `${bold(m.schedule_header())}\n\n${bold(m.schedule_this_week())}`;
 
@@ -130,7 +135,7 @@ export function buildWeeklyScheduleMessage(items: Array<ScheduleItem>, date: Dat
   return `${header}\n${sections.join("\n\n")}`;
 }
 
-export function buildNextWeekScheduleMessage(items: Array<ScheduleItem>): string {
+export function buildNextWeekScheduleMessage(items: ReadonlyArray<ScheduleItem>): string {
   const sections = formatDays(items, WEEK_DAY_ORDER);
   const header = `${bold(m.schedule_header())}\n\n${bold(m.schedule_next_week())}`;
 
@@ -142,7 +147,7 @@ export function buildNextWeekScheduleMessage(items: Array<ScheduleItem>): string
 }
 
 export function buildClassReminderMessage(
-  items: Array<ScheduleItem>,
+  items: ReadonlyArray<ScheduleItem>,
   minutesUntil: number,
 ): string {
   const lines = items.map((item) => {

@@ -1,16 +1,13 @@
 import { Composer, InlineKeyboard } from "grammy";
-import type { Context } from "../context";
-import {
-  AVAILABLE_THRESHOLDS,
-  MAX_CLASS_REMINDER_MINUTES,
-  MAX_THRESHOLDS,
-} from "@heresy/shared/settings";
-import { findAccount, read, server, updateAccount } from "../server";
-import type { Account } from "../server";
+import type { Context } from "../context.ts";
+import { MAX_CLASS_REMINDER_MINUTES, MAX_THRESHOLDS } from "@heresy/contracts/account";
+import { AVAILABLE_THRESHOLDS } from "@heresy/shared/reminders";
+import { findAccount, updateAccount } from "../server.ts";
+import type { Account } from "@heresy/contracts/account";
 import { durationToMs, formatDuration } from "@heresy/shared/dates";
 import { isValidDigestTime, DIGEST_WEEKDAYS } from "@heresy/shared/schedule/digest";
 import { m } from "../i18n/messages.js";
-import { bold, code } from "../format/telegram-html";
+import { bold, code } from "../format/telegram-html.ts";
 import {
   settingsCallback,
   deadlinesSettingsCallback,
@@ -32,8 +29,8 @@ import {
   confirmDeleteAccountCallback,
   coursesCallback,
   myDuCallback,
-} from "../callback-data";
-import { choiceLabel, onOff, settingLabel, shownHidden } from "../keyboards/labels";
+} from "../callback-data.ts";
+import { choiceLabel, onOff, settingLabel, shownHidden } from "../keyboards/labels.ts";
 
 export const composer = new Composer<Context>();
 
@@ -45,8 +42,6 @@ const WORKWEEK = [1, 2, 3, 4, 5];
 
 type Screen = { text: string; keyboard: InlineKeyboard };
 
-type UserContext = Context & { from: { id: number } };
-
 async function show(ctx: Context, mode: "edit" | "reply", { text, keyboard }: Screen) {
   const options = { parse_mode: "HTML" as const, reply_markup: keyboard };
 
@@ -57,8 +52,8 @@ async function show(ctx: Context, mode: "edit" | "reply", { text, keyboard }: Sc
   }
 }
 
-async function findUser(ctx: UserContext) {
-  const account = await findAccount(ctx.from.id);
+async function findUser(ctx: Context) {
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -97,7 +92,7 @@ function classRemindersValue(user: Account) {
   return m.class_reminders_before({ duration: formatDuration(user.scheduleReminderOffset) });
 }
 
-function digestDaysLabel(weekdays: Array<number>) {
+function digestDaysLabel(weekdays: ReadonlyArray<number>) {
   if (weekdays.length === DIGEST_WEEKDAYS.length) {
     return m.digest_every_day();
   }
@@ -168,7 +163,7 @@ function settingsScreen(user: Account): Screen {
 
 feature.command("settings", async (ctx) => {
   resetPrompts(ctx);
-  const user = await findAccount(ctx.from.id);
+  const user = await findAccount(ctx);
 
   if (!user) {
     await ctx.reply(m.not_registered());
@@ -200,7 +195,7 @@ feature.callbackQuery(toggleScheduleMergeCallback.filter(), async (ctx) => {
 
   const filters = user.scheduleFilters;
 
-  const updated = await updateAccount(ctx.from.id, {
+  const updated = await updateAccount(ctx, {
     scheduleFilters: { ...filters, combineAdjacentPairs: !filters.combineAdjacentPairs },
   });
 
@@ -217,7 +212,7 @@ feature.callbackQuery(toggleLearnCallback.filter(), async (ctx) => {
 
   const filters = user.scheduleFilters;
 
-  const updated = await updateAccount(ctx.from.id, {
+  const updated = await updateAccount(ctx, {
     scheduleFilters: {
       ...filters,
       eventTypes: { ...filters.eventTypes, learn: !filters.eventTypes.learn },
@@ -277,7 +272,7 @@ feature.callbackQuery(toggleDeadlinesCallback.filter(), async (ctx) => {
     return;
   }
 
-  const updated = await updateAccount(ctx.from.id, { deadlinesEnabled: !user.deadlinesEnabled });
+  const updated = await updateAccount(ctx, { deadlinesEnabled: !user.deadlinesEnabled });
 
   await show(ctx, "edit", deadlineRemindersScreen(updated));
   await ctx.answerCallbackQuery();
@@ -306,7 +301,7 @@ feature.callbackQuery(toggleThresholdCallback.filter(), async (ctx) => {
     ? user.thresholds.filter((t) => t !== threshold)
     : [...user.thresholds, threshold].sort((a, b) => durationToMs(a) - durationToMs(b));
 
-  const updated = await updateAccount(ctx.from.id, { thresholds });
+  const updated = await updateAccount(ctx, { thresholds });
 
   await show(ctx, "edit", deadlineRemindersScreen(updated));
   await ctx.answerCallbackQuery();
@@ -379,7 +374,7 @@ feature.callbackQuery(setClassReminderCallback.filter(), async (ctx) => {
   }
 
   if (offset === "off") {
-    const updated = await updateAccount(ctx.from.id, { scheduleEnabled: false });
+    const updated = await updateAccount(ctx, { scheduleEnabled: false });
     await show(ctx, "edit", classRemindersScreen(updated));
     await ctx.answerCallbackQuery();
 
@@ -398,7 +393,7 @@ feature.callbackQuery(setClassReminderCallback.filter(), async (ctx) => {
     return;
   }
 
-  const updated = await updateAccount(ctx.from.id, {
+  const updated = await updateAccount(ctx, {
     scheduleEnabled: true,
     scheduleReminderOffset: offset,
   });
@@ -450,7 +445,7 @@ feature.on("message:text", async (ctx, next) => {
 
   ctx.session.awaitingClassReminderMinutes = false;
 
-  const updated = await updateAccount(ctx.from.id, {
+  const updated = await updateAccount(ctx, {
     scheduleEnabled: true,
     scheduleReminderOffset: `PT${minutes}M`,
   });
@@ -517,7 +512,7 @@ feature.callbackQuery(toggleDigestCallback.filter(), async (ctx) => {
     return;
   }
 
-  const updated = await updateAccount(ctx.from.id, { digestEnabled: !user.digestEnabled });
+  const updated = await updateAccount(ctx, { digestEnabled: !user.digestEnabled });
 
   await show(ctx, "edit", digestScreen(updated));
   await ctx.answerCallbackQuery();
@@ -533,7 +528,7 @@ feature.callbackQuery(toggleDigestWeekdayCallback.filter(), async (ctx) => {
 
   const weekdays = user.digestWeekdays;
 
-  const updated = await updateAccount(ctx.from.id, {
+  const updated = await updateAccount(ctx, {
     digestWeekdays: weekdays.includes(day)
       ? weekdays.filter((weekday) => weekday !== day)
       : [...weekdays, day],
@@ -580,7 +575,7 @@ feature.on("message:text", async (ctx, next) => {
   }
 
   ctx.session.awaitingDigestTime = false;
-  const screen = digestScreen(await updateAccount(ctx.from.id, { digestTime }));
+  const screen = digestScreen(await updateAccount(ctx, { digestTime }));
   const text = `${m.digest_time_saved({ time: bold(digestTime) })}\n\n${screen.text}`;
   await show(ctx, "reply", { ...screen, text });
 });
@@ -651,7 +646,7 @@ feature.callbackQuery(confirmDeleteAccountCallback.filter(), async (ctx) => {
     return;
   }
 
-  await read(server(ctx.from.id).account.$delete());
+  await ctx.callServer((server) => server.deleteAccount());
   resetPrompts(ctx);
 
   await ctx.editMessageText(m.account_deleted());

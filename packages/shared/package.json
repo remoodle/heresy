@@ -11,12 +11,9 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@loglayer/transport-pino": "catalog:",
+    "@heresy/contracts": "workspace:*",
     "dayjs": "catalog:",
-    "loglayer": "catalog:",
-    "pino": "catalog:",
-    "temporal-polyfill": "catalog:",
-    "zod": "catalog:"
+    "temporal-polyfill": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

@@ -3,8 +3,8 @@ import {
   applyScheduleFilters,
   DEFAULT_SCHEDULE_FILTERS,
   normalizeScheduleFilters,
-} from "./filters";
-import { sampleItems } from "../fixtures/schedule";
+} from "./filters.ts";
+import { sampleItems } from "../fixtures/schedule.ts";
 
 describe("bot schedule filters", () => {
   test("normalizes filters with merge enabled by default", () => {

@@ -18,7 +18,8 @@
     "dev:telegram-bot": "vp run @heresy/telegram-bot#dev",
     "clean:server": "rm -f apps/server/remoodle.db apps/server/remoodle.db-shm apps/server/remoodle.db-wal",
     "db:generate": "vp run @heresy/server#db:generate",
-    "db:migrate": "vp run @heresy/server#db:migrate"
+    "db:migrate": "vp run @heresy/server#db:migrate",
+    "sync:repos": "node scripts/sync-reference-repos.ts"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",
@@ -27,7 +28,7 @@
     "vite-plus": "catalog:"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=24.0.0"
   },
   "packageManager": "pnpm@11.22.0"
 }

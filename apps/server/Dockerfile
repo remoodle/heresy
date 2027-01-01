@@ -1,29 +1,26 @@
-FROM --platform=$BUILDPLATFORM node:22-alpine AS build-base
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
+# Built from the repository root. Node runs the TypeScript source directly: there is no build, and
+# no dependency is native, so one install serves every platform.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS deps
 RUN corepack enable
-
-FROM build-base AS builder
 WORKDIR /workspace
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/server/package.json ./apps/server/package.json
-COPY packages/shared/package.json ./packages/shared/package.json
-RUN pnpm install --frozen-lockfile
-COPY . .
-# `...` builds @heresy/shared first; its modules are bundled into dist.
-RUN pnpm --filter @heresy/server... build
-RUN pnpm deploy --filter @heresy/server --prod /app
+COPY apps/server/package.json ./apps/server/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/shared/package.json ./packages/shared/
+RUN pnpm install --frozen-lockfile --prod --filter "@heresy/server..."
+COPY packages/contracts/src ./packages/contracts/src
+COPY packages/shared/src ./packages/shared/src
+COPY apps/server/migrations ./apps/server/migrations
+COPY apps/server/src ./apps/server/src
 
-FROM --platform=$TARGETPLATFORM node:22-alpine AS runner
-WORKDIR /app
+FROM node:24-alpine
 RUN apk add --no-cache tzdata \
-    && export TZ="Asia/Almaty" \
-    && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
-    && echo $TZ > /etc/timezone
-COPY --from=builder /app ./
+    && ln -snf /usr/share/zoneinfo/Asia/Almaty /etc/localtime \
+    && echo Asia/Almaty > /etc/timezone
+COPY --from=deps /workspace /workspace
+WORKDIR /workspace/apps/server
 
 ENV NODE_ENV=production
-# One image, two processes: api (listens on API_PORT, default 3000) and worker.
-ENV SERVICE_NAME=api
 
-CMD ["sh", "-c", "exec node dist/bin.mjs ${SERVICE_NAME}"]
+# Listens on API_PORT, 3000 by default.
+CMD ["node", "src/bin.ts"]

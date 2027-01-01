@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import type { DeadlineEvent } from "@heresy/shared/moodle/deadlines";
-import { buildReminderMessage } from "./deadlines";
+import type { DeadlineEvent } from "@heresy/contracts/moodle";
+import { buildReminderMessage } from "./deadlines.ts";
 
 beforeEach(() => {
   vi.stubEnv("TZ", "UTC");
@@ -9,7 +9,7 @@ beforeEach(() => {
 
 describe("deadline reminders", () => {
   test("formats reminder messages in due order", () => {
-    const events: Array<DeadlineEvent> = [
+    const events: ReadonlyArray<DeadlineEvent> = [
       {
         uid: "event-1",
         summary: "Assignment 1 is due",

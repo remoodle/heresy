@@ -1,13 +1,13 @@
 import { InlineKeyboard } from "grammy";
-import type { TelegramNotification } from "@heresy/shared/telegram-bot";
-import { clearMessageCallback, roomPhotoCallback } from "../callback-data";
+import type { Notification } from "@heresy/contracts/bot-rpcs";
+import { clearMessageCallback, roomPhotoCallback } from "../callback-data.ts";
 import { m } from "../i18n/messages.js";
-import { getUniqueRooms } from "../rooms";
-import { buildReminderMessage } from "./deadlines";
-import { buildClassReminderMessage, buildTodayScheduleMessage } from "./schedule";
+import { getUniqueRooms } from "../rooms.ts";
+import { buildReminderMessage } from "./deadlines.ts";
+import { buildClassReminderMessage, buildTodayScheduleMessage } from "./schedule.ts";
 
 // Notifications stay in the chat, so each one carries a button to clear it.
-export function renderNotification(notification: TelegramNotification["notification"]) {
+export function renderNotification(notification: Notification, now: Date) {
   switch (notification.kind) {
     case "deadlines":
       return {
@@ -16,7 +16,7 @@ export function renderNotification(notification: TelegramNotification["notificat
       };
     case "digest":
       return {
-        text: buildTodayScheduleMessage(notification.items, new Date()),
+        text: buildTodayScheduleMessage(notification.items, now),
         keyboard: new InlineKeyboard().text(m.ui_close(), clearMessageCallback),
       };
     case "classes": {
@@ -32,7 +32,10 @@ export function renderNotification(notification: TelegramNotification["notificat
       }
 
       return {
-        text: buildClassReminderMessage(notification.items, notification.minutesUntil),
+        text: buildClassReminderMessage(
+          notification.items,
+          Math.max(0, Math.round((notification.startsAt - now.getTime()) / 60_000)),
+        ),
         keyboard: keyboard.text(m.ui_close(), clearMessageCallback),
       };
     }

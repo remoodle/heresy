@@ -7,6 +7,7 @@ on:
     paths:
       - "apps/server/**"
       - "apps/telegram-bot/**"
+      - "packages/contracts/**"
       - "packages/shared/**"
       - "package.json"
       - "pnpm-lock.yaml"

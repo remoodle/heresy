@@ -4,8 +4,8 @@ import {
   getScheduleForDay,
   hasRemainingClassesThisWeek,
   mergeAdjacentScheduleItems,
-} from "./week";
-import { sampleItems, weeklyItems } from "../fixtures/schedule";
+} from "./week.ts";
+import { sampleItems, weeklyItems } from "../fixtures/schedule.ts";
 
 describe("schedule merging", () => {
   test("merges back-to-back pairs with the same details", () => {

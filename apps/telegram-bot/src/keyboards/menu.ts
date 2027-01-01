@@ -1,5 +1,5 @@
 import { InlineKeyboard } from "grammy";
-import { config } from "../config";
+import { AITUMAP_URL } from "../links.ts";
 import { m } from "../i18n/messages.js";
 import {
   aboutCallback,
@@ -7,9 +7,9 @@ import {
   settingsCallback,
   deadlinesCallback,
   scheduleCallback,
-} from "../callback-data";
+} from "../callback-data.ts";
 
-export function buildMenuKeyboard() {
+export function buildMenuKeyboard(calendarUrl: string) {
   return new InlineKeyboard()
     .text(m.menu_button_deadlines(), deadlinesCallback.pack({}))
     .text(m.menu_button_schedule(), scheduleCallback.pack({}))
@@ -17,8 +17,8 @@ export function buildMenuKeyboard() {
     .text(m.ui_settings(), settingsCallback.pack({}))
     .text(m.ui_about(), aboutCallback.pack({}))
     .row()
-    .webApp(m.ui_map(), config.aitumap.url)
-    .url(m.ui_calendar(), config.calendar.url);
+    .webApp(m.ui_map(), AITUMAP_URL)
+    .url(m.ui_calendar(), calendarUrl);
 }
 
 export function buildBackToMenuKeyboard() {
