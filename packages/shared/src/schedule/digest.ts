@@ -18,8 +18,10 @@ type AlmatyDateParts = {
 
 const ALMATY_TIME_ZONE = "Asia/Almaty";
 
-export function normalizeDigestWeekdays(weekdays?: Array<number> | null): Array<number> {
-  if (!Array.isArray(weekdays)) {
+export function normalizeDigestWeekdays(
+  weekdays?: ReadonlyArray<number> | null,
+): ReadonlyArray<number> {
+  if (!weekdays) {
     return DEFAULT_DIGEST_WEEKDAYS;
   }
 

@@ -1,32 +1,32 @@
 import { Composer, InlineKeyboard } from "grammy";
-import type { Context } from "../context";
-import { fetchSchedule, findAccount, updateAccount } from "../server";
+import type { Context } from "../context.ts";
+import { fetchClasses, findAccount, updateAccount } from "../server.ts";
 import { m } from "../i18n/messages.js";
-import { bold } from "../format/telegram-html";
-import { settingLabel, shownHidden } from "../keyboards/labels";
+import { bold } from "../format/telegram-html.ts";
+import { settingLabel, shownHidden } from "../keyboards/labels.ts";
 import {
   courseScheduleCallback,
   coursesCallback,
   settingsCallback,
   toggleCourseCallback,
   toggleCourseScheduleFilterCallback,
-} from "../callback-data";
+} from "../callback-data.ts";
 import { DEFAULT_COURSE_SCHEDULE_FILTERS } from "@heresy/shared/schedule/filters";
-import type { CourseScheduleFilters } from "@heresy/shared/schedule/filters";
+import type { CourseScheduleFilters } from "@heresy/contracts/schedule";
 
 export const composer = new Composer<Context>();
 
 const feature = composer.chatType("private");
 
-async function getUserCourses(telegramId: number): Promise<Array<string>> {
-  const items = await fetchSchedule(telegramId);
+async function getUserCourses(ctx: Context): Promise<Array<string>> {
+  const items = await fetchClasses(ctx);
   const names = items.map((i) => i.courseName).filter(Boolean);
 
   return Array.from(new Set(names)).sort();
 }
 
 // Course names are long, so each course gets a full-width row that opens its own screen.
-function buildCoursesKeyboard(courses: Array<string>, excluded: Array<string>) {
+function buildCoursesKeyboard(courses: Array<string>, excluded: ReadonlyArray<string>) {
   const keyboard = new InlineKeyboard();
 
   courses.forEach((course, i) => {
@@ -76,12 +76,12 @@ async function getCourseContext(ctx: Context) {
   if (!ctx.from) {
     return null;
   }
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account?.hasSchedule) {
     return null;
   }
-  const courses = await getUserCourses(ctx.from.id);
+  const courses = await getUserCourses(ctx);
 
   return { account, courses };
 }
@@ -90,7 +90,7 @@ function withCoursesHeader(body: string) {
   return `${bold(m.courses_header())}\n\n${body}`;
 }
 
-function buildCoursesMessage(courses: Array<string>, excluded: Array<string>): string {
+function buildCoursesMessage(courses: Array<string>, excluded: ReadonlyArray<string>): string {
   if (courses.length === 0) {
     return withCoursesHeader(m.courses_empty());
   }
@@ -105,7 +105,7 @@ feature.command("courses", async (ctx) => {
     return;
   }
 
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.reply(m.not_registered());
@@ -125,7 +125,7 @@ feature.command("courses", async (ctx) => {
   let courses: Array<string>;
 
   try {
-    courses = await getUserCourses(ctx.from.id);
+    courses = await getUserCourses(ctx);
   } catch {
     await ctx.reply(withCoursesHeader(m.courses_fetch_failed()), {
       parse_mode: "HTML",
@@ -141,7 +141,7 @@ feature.command("courses", async (ctx) => {
 });
 
 feature.callbackQuery(coursesCallback.filter(), async (ctx) => {
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -162,7 +162,7 @@ feature.callbackQuery(coursesCallback.filter(), async (ctx) => {
   let courses: Array<string>;
 
   try {
-    courses = await getUserCourses(ctx.from.id);
+    courses = await getUserCourses(ctx);
   } catch {
     await ctx.answerCallbackQuery(m.schedule_fetch_failed_short());
 
@@ -179,7 +179,7 @@ feature.callbackQuery(coursesCallback.filter(), async (ctx) => {
 feature.callbackQuery(toggleCourseCallback.filter(), async (ctx) => {
   const { idx } = toggleCourseCallback.unpack(ctx.callbackQuery.data);
 
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -196,7 +196,7 @@ feature.callbackQuery(toggleCourseCallback.filter(), async (ctx) => {
   let courses: Array<string>;
 
   try {
-    courses = await getUserCourses(ctx.from.id);
+    courses = await getUserCourses(ctx);
   } catch {
     await ctx.answerCallbackQuery(m.schedule_fetch_failed_short());
 
@@ -217,7 +217,7 @@ feature.callbackQuery(toggleCourseCallback.filter(), async (ctx) => {
     ? account.excludedCourses.filter((c) => c !== course)
     : [...account.excludedCourses, course];
 
-  const updated = await updateAccount(ctx.from.id, { excludedCourses });
+  const updated = await updateAccount(ctx, { excludedCourses });
 
   await ctx.editMessageText(buildCourseMessage(course), {
     parse_mode: "HTML",
@@ -275,7 +275,7 @@ feature.callbackQuery(toggleCourseScheduleFilterCallback.filter(), async (ctx) =
   const courseFilters = filters.courses?.[course] ?? DEFAULT_COURSE_SCHEDULE_FILTERS;
   const updated = { ...courseFilters, [key]: !courseFilters[key] };
 
-  await updateAccount(ctx.from.id, {
+  await updateAccount(ctx, {
     scheduleFilters: { ...filters, courses: { ...filters.courses, [course]: updated } },
   });
 

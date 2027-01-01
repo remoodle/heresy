@@ -1,13 +1,4 @@
-export type MoodleEvent = {
-  id: string;
-  title: string;
-  description: string;
-  courseName: string;
-  start: string;
-  end: string;
-  allDay: boolean;
-  kind: "attendance" | "assignment" | "other";
-};
+import type { MoodleEvent } from "@heresy/contracts/moodle";
 
 export const moodleKinds = {
   attendance: "Attendance",
@@ -23,11 +14,11 @@ export const defaultMoodleFilters = (): MoodleFilters => ({
   other: true,
 });
 
-export function filterMoodle(events: Array<MoodleEvent>, filters = defaultMoodleFilters()) {
+export function filterMoodle(events: ReadonlyArray<MoodleEvent>, filters = defaultMoodleFilters()) {
   return events.filter((event) => filters[event.kind]);
 }
 
-export function moodleToIcalEvents(events: Array<MoodleEvent>) {
+export function moodleToIcalEvents(events: ReadonlyArray<MoodleEvent>) {
   return events.map((event) => ({
     id: event.id,
     title: event.title,

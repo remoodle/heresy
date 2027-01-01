@@ -1,14 +1,6 @@
-import type { MoodleEvent } from "./events";
+import type { DeadlineEvent, MoodleEvent } from "@heresy/contracts/moodle";
 
-export type DeadlineEvent = {
-  uid: string;
-  summary: string;
-  timestampMs: number;
-  courseName?: string;
-  description?: string;
-};
-
-export function moodleToDeadlineEvents(events: Array<MoodleEvent>): Array<DeadlineEvent> {
+export function moodleToDeadlineEvents(events: ReadonlyArray<MoodleEvent>): Array<DeadlineEvent> {
   return events.flatMap((event) =>
     event.kind === "attendance"
       ? []

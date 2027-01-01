@@ -1,15 +1,14 @@
 import { Composer, InputFile, InlineKeyboard } from "grammy";
-import type { Context } from "../context";
-import { config } from "../config";
+import type { Context } from "../context.ts";
 import { m } from "../i18n/messages.js";
-import { fetchSchedule, findAccount } from "../server";
-import type { Account } from "../server";
+import { fetchClasses, findAccount } from "../server.ts";
+import type { Account } from "@heresy/contracts/account";
 import { applyScheduleFilters } from "@heresy/shared/schedule/filters";
 import {
   buildTodayScheduleMessage,
   buildWeeklyScheduleMessage,
   buildNextWeekScheduleMessage,
-} from "../format/schedule";
+} from "../format/schedule.ts";
 import {
   getScheduleForDay,
   getScheduleForDays,
@@ -19,14 +18,14 @@ import {
   mergeAdjacentScheduleItems,
   toWeeklySchedule,
 } from "@heresy/shared/schedule/week";
-import { getUniqueRooms, sanitizeRoomFilename } from "../rooms";
+import { getUniqueRooms, sanitizeRoomFilename } from "../rooms.ts";
 import {
   scheduleCallback,
   scheduleViewCallback,
   menuCallback,
   closeMessageCallback,
   roomPhotoCallback,
-} from "../callback-data";
+} from "../callback-data.ts";
 
 export const composer = new Composer<Context>();
 
@@ -35,10 +34,11 @@ const feature = composer.chatType("private");
 type ScheduleView = "today" | "week" | "next_week";
 
 async function fetchScheduleMessage(
-  { telegramId, excludedCourses, scheduleFilters: filters }: Account,
+  ctx: Context,
+  { excludedCourses, scheduleFilters: filters }: Account,
   view: ScheduleView,
 ): Promise<{ message: string; rooms: Array<string>; hasThisWeek: boolean }> {
-  const rawItems = await fetchSchedule(telegramId);
+  const rawItems = await fetchClasses(ctx);
   const now = new Date();
   const items = toWeeklySchedule(rawItems, now, view === "next_week" ? 1 : 0);
   const filtered = applyScheduleFilters(items, filters, excludedCourses);
@@ -112,7 +112,7 @@ async function replyWithScheduleView(ctx: Context, view: ScheduleView) {
     return;
   }
 
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.reply(m.not_registered());
@@ -131,7 +131,7 @@ async function replyWithScheduleView(ctx: Context, view: ScheduleView) {
   let result: { message: string; rooms: Array<string>; hasThisWeek: boolean };
 
   try {
-    result = await fetchScheduleMessage(account, view);
+    result = await fetchScheduleMessage(ctx, account, view);
   } catch {
     await ctx.reply(m.schedule_fetch_failed());
 
@@ -153,7 +153,7 @@ feature.command("schedule", async (ctx) => {
 });
 
 feature.callbackQuery(scheduleCallback.filter(), async (ctx) => {
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -175,7 +175,7 @@ feature.callbackQuery(scheduleCallback.filter(), async (ctx) => {
   let result: { message: string; rooms: Array<string>; hasThisWeek: boolean };
 
   try {
-    result = await fetchScheduleMessage(account, "today");
+    result = await fetchScheduleMessage(ctx, account, "today");
   } catch {
     await ctx.editMessageText(m.schedule_fetch_failed_short(), {
       reply_markup: buildScheduleKeyboard("today", [], false),
@@ -199,7 +199,7 @@ feature.callbackQuery(scheduleViewCallback.filter(), async (ctx) => {
     return;
   }
 
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -221,7 +221,7 @@ feature.callbackQuery(scheduleViewCallback.filter(), async (ctx) => {
   let result: { message: string; rooms: Array<string>; hasThisWeek: boolean };
 
   try {
-    result = await fetchScheduleMessage(account, view);
+    result = await fetchScheduleMessage(ctx, account, view);
   } catch {
     await ctx.editMessageText(m.schedule_fetch_failed_short(), {
       reply_markup: buildScheduleKeyboard(view, [], false),
@@ -238,7 +238,7 @@ feature.callbackQuery(scheduleViewCallback.filter(), async (ctx) => {
 
 feature.callbackQuery(roomPhotoCallback.filter(), async (ctx) => {
   const { room } = roomPhotoCallback.unpack(ctx.callbackQuery.data);
-  const url = `${config.roomsCdnUrl}/${sanitizeRoomFilename(room)}.png`;
+  const url = `${ctx.links.roomPhotos}/${sanitizeRoomFilename(room)}.png`;
 
   await ctx.answerCallbackQuery();
 

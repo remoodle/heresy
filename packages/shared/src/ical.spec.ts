@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { generateCalendarEventsIcal, mergeAdjacentCalendarEvents } from "./ical";
+import { generateCalendarEventsIcal, mergeAdjacentCalendarEvents } from "./ical.ts";
 
 const event = {
   id: "mydu-1",

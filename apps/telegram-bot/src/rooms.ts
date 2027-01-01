@@ -9,7 +9,7 @@ export function sanitizeRoomFilename(room: string): string {
 }
 
 export function getUniqueRooms(
-  items: Array<{ isOnline: boolean; location: string }>,
+  items: ReadonlyArray<{ isOnline: boolean; location: string }>,
 ): Array<string> {
   const seen = new Set<string>();
   const rooms: Array<string> = [];

@@ -1,4 +1,4 @@
-import type { ScheduleItem } from "./schedule/items";
+import type { ScheduleItem } from "@heresy/contracts/schedule";
 
 // Use Kazakhstan's fixed UTC+5 offset. Some browsers still ship timezone data
 // from before the 2024 change and resolve Asia/Almaty as UTC+6.
@@ -23,7 +23,7 @@ export function mergeAdjacentCalendarEvents<
     location?: string;
     calendarId?: string;
   },
->(events: Array<T>): Array<T> {
+>(events: ReadonlyArray<T>): Array<T> {
   const result: Array<T> = [];
 
   for (const event of [...events].sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""))) {
@@ -87,7 +87,9 @@ function fold(line: string) {
   return lines.join("\r\n");
 }
 
-export function scheduleToCalendarEvents(items: Array<ScheduleItem>): Array<IcalCalendarEvent> {
+export function scheduleToCalendarEvents(
+  items: ReadonlyArray<ScheduleItem>,
+): Array<IcalCalendarEvent> {
   return items.map((item) => ({
     id: item.id,
     title: item.courseName,
@@ -107,7 +109,7 @@ function timestamp(value: string) {
 }
 
 export function generateCalendarEventsIcal(
-  events: Array<IcalCalendarEvent>,
+  events: ReadonlyArray<IcalCalendarEvent>,
   rangeStart?: Date | string,
   rangeEnd?: Date | string,
 ) {

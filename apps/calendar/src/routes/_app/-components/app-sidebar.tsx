@@ -4,7 +4,7 @@ import { Temporal } from "temporal-polyfill";
 import { cn } from "cn";
 import { CalendarDaysIcon, CheckIcon, ChevronRightIcon, Settings2Icon } from "lucide-react";
 import { defaultCourseFilter } from "@heresy/shared/schedule/items";
-import type { CourseScheduleFilter } from "@heresy/shared/schedule/items";
+import type { CourseFilter } from "@heresy/contracts/schedule";
 import { BrandMark } from "@/components/brand-mark";
 import { Calendar } from "@/components/ui/calendar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -222,7 +222,7 @@ const courseKinds = [
   ["practice", "Practice"],
   ["online", "Online"],
   ["offline", "In person"],
-] as const satisfies Array<[keyof CourseScheduleFilter, string]>;
+] as const satisfies Array<[keyof CourseFilter, string]>;
 
 function CoursesGroup() {
   const { courses } = useCalendarEvents();
@@ -232,7 +232,7 @@ function CoursesGroup() {
     return null;
   }
 
-  const update = (course: string, key: keyof CourseScheduleFilter) =>
+  const update = (course: string, key: keyof CourseFilter) =>
     setFilters((current) => {
       const filter = current.courses[course] ?? defaultCourseFilter();
 

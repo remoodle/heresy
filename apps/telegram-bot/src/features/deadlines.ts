@@ -1,21 +1,21 @@
 import { Composer } from "grammy";
-import type { Context } from "../context";
-import { fetchDeadlines, findAccount } from "../server";
-import { buildDeadlinesMessage } from "../format/deadlines";
+import type { Context } from "../context.ts";
+import { fetchDeadlines, findAccount } from "../server.ts";
+import { buildDeadlinesMessage } from "../format/deadlines.ts";
 import { m } from "../i18n/messages.js";
-import { deadlinesCallback } from "../callback-data";
-import { buildBackToMenuKeyboard } from "../keyboards/menu";
+import { deadlinesCallback } from "../callback-data.ts";
+import { buildBackToMenuKeyboard } from "../keyboards/menu.ts";
 
 export const composer = new Composer<Context>();
 
 const feature = composer.chatType(["private", "group", "supergroup"]);
 
 async function fetchDeadlinesMessage(
-  telegramId: number,
-  excludedCourses: Array<string>,
+  ctx: Context,
+  excludedCourses: ReadonlyArray<string>,
   daysLimit?: number,
 ) {
-  const events = await fetchDeadlines(telegramId);
+  const events = await fetchDeadlines(ctx);
 
   const filtered =
     excludedCourses.length > 0
@@ -26,13 +26,11 @@ async function fetchDeadlinesMessage(
 }
 
 feature.command(["deadlines", "d", "ds"], async (ctx) => {
-  const telegramId = ctx.from?.id;
-
-  if (!telegramId) {
+  if (!ctx.from) {
     return;
   }
 
-  const account = await findAccount(telegramId);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.reply(m.not_registered_use_start());
@@ -54,7 +52,7 @@ feature.command(["deadlines", "d", "ds"], async (ctx) => {
   let message: string;
 
   try {
-    message = await fetchDeadlinesMessage(telegramId, account.excludedCourses, daysLimit);
+    message = await fetchDeadlinesMessage(ctx, account.excludedCourses, daysLimit);
   } catch {
     await ctx.reply(m.calendar_fetch_failed());
 
@@ -65,7 +63,7 @@ feature.command(["deadlines", "d", "ds"], async (ctx) => {
 });
 
 feature.chatType("private").callbackQuery(deadlinesCallback.filter(), async (ctx) => {
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -87,7 +85,7 @@ feature.chatType("private").callbackQuery(deadlinesCallback.filter(), async (ctx
   let message: string;
 
   try {
-    message = await fetchDeadlinesMessage(ctx.from.id, account.excludedCourses);
+    message = await fetchDeadlinesMessage(ctx, account.excludedCourses);
   } catch {
     await ctx.editMessageText(m.calendar_fetch_failed_short(), {
       reply_markup: buildBackToMenuKeyboard(),

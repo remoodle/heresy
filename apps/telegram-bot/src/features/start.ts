@@ -1,21 +1,13 @@
-import { all } from "better-all";
 import { Composer, InlineKeyboard } from "grammy";
-import type { Context } from "../context";
-import { START_PAYLOADS } from "@heresy/shared/telegram-bot";
-import { config } from "../config";
-import {
-  fetchDeadlines,
-  fetchSchedule,
-  findAccount,
-  isUserFacing,
-  read,
-  registerAccount,
-  server,
-} from "../server";
-import type { Account } from "../server";
-import { bold } from "../format/telegram-html";
+import type { Context } from "../context.ts";
+import { START_PAYLOADS } from "@heresy/contracts/bot-rpcs";
+import { MoodleError } from "@heresy/contracts/moodle";
+import { DOCS_URL, GITHUB_URL } from "../links.ts";
+import { fetchDeadlines, fetchClasses, findAccount, registerAccount } from "../server.ts";
+import type { Account } from "@heresy/contracts/account";
+import { bold } from "../format/telegram-html.ts";
 import { applyScheduleFilters } from "@heresy/shared/schedule/filters";
-import { buildClassBreakdown } from "../format/schedule";
+import { buildClassBreakdown } from "../format/schedule.ts";
 import {
   getDayName,
   getScheduleForDay,
@@ -31,8 +23,8 @@ import {
   settingsCallback,
   loginCallback,
   myDuCallback,
-} from "../callback-data";
-import { buildMenuKeyboard } from "../keyboards/menu";
+} from "../callback-data.ts";
+import { buildMenuKeyboard } from "../keyboards/menu.ts";
 
 const menuDateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Almaty",
@@ -42,27 +34,23 @@ const menuDateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 // The menu opens with today's date and what it holds, so it doubles as a daily glance.
-async function buildMenuMessage(account: Account): Promise<string> {
+async function buildMenuMessage(ctx: Context, account: Account): Promise<string> {
   const header = bold(menuDateFormat.format(new Date()));
 
   if (!account.hasSchedule && !account.moodleConnected) {
     return `${header}\n${m.menu_get_started()}`;
   }
 
-  const summary = await buildMenuSummary(account);
+  const summary = await buildMenuSummary(ctx, account);
 
   return summary ? `${header}\n${summary}` : header;
 }
 
-async function buildMenuSummary(account: Account): Promise<string | null> {
-  const { deadlinesCount, todayClasses } = await all({
-    async deadlinesCount() {
-      return getTodayDeadlinesCount(account);
-    },
-    async todayClasses() {
-      return getTodayClasses(account);
-    },
-  });
+async function buildMenuSummary(ctx: Context, account: Account): Promise<string | null> {
+  const [deadlinesCount, todayClasses] = await Promise.all([
+    getTodayDeadlinesCount(ctx, account),
+    getTodayClasses(ctx, account),
+  ]);
 
   const hasBoth = deadlinesCount !== null && todayClasses !== null;
   const deadlineOnly = deadlinesCount !== null && todayClasses === null;
@@ -112,14 +100,14 @@ function getAlmatyDateKey(value: number | Date) {
   }).format(value);
 }
 
-async function getTodayDeadlinesCount(account: Account) {
+async function getTodayDeadlinesCount(ctx: Context, account: Account) {
   if (!account.moodleConnected) {
     return null;
   }
 
   try {
     const todayKey = getAlmatyDateKey(Date.now());
-    const events = await fetchDeadlines(account.telegramId);
+    const events = await fetchDeadlines(ctx);
 
     return events.filter(
       (event) =>
@@ -132,12 +120,12 @@ async function getTodayDeadlinesCount(account: Account) {
   }
 }
 
-async function getTodayClasses(account: Account) {
+async function getTodayClasses(ctx: Context, account: Account) {
   if (!account.hasSchedule) {
     return null;
   }
 
-  const items = toWeeklySchedule(await fetchSchedule(account.telegramId), new Date());
+  const items = toWeeklySchedule(await fetchClasses(ctx), new Date());
   const filters = account.scheduleFilters;
   const filtered = applyScheduleFilters(items, filters, account.excludedCourses);
   const merged = filters.combineAdjacentPairs ? mergeAdjacentScheduleItems(filtered) : filtered;
@@ -145,11 +133,9 @@ async function getTodayClasses(account: Account) {
   return getScheduleForDay(merged, getDayName(new Date()));
 }
 
-const GITHUB_URL = "https://github.com/remoodle/heresy";
-
 function buildAboutKeyboard() {
   return new InlineKeyboard()
-    .url(m.about_button_docs(), `${config.docs.url}/`)
+    .url(m.about_button_docs(), `${DOCS_URL}/`)
     .url(m.about_button_github(), GITHUB_URL)
     .row()
     .text(m.ui_back(), menuCallback.pack({}));
@@ -185,7 +171,7 @@ feature.command("start", async (ctx, next) => {
   }
   const code = ctx.match.slice(START_PAYLOADS.loginPrefix.length);
 
-  await ctx.reply(m.login_confirm_prompt({ host: config.calendar.host }), {
+  await ctx.reply(m.login_confirm_prompt({ host: new URL(ctx.links.calendar).host }), {
     reply_markup: new InlineKeyboard()
       .text(m.login_button_confirm(), loginCallback.pack({ code, confirmed: "yes" }))
       .text(m.ui_cancel(), loginCallback.pack({ code, confirmed: "no" })),
@@ -202,8 +188,8 @@ feature.callbackQuery(loginCallback.filter(), async (ctx) => {
     return;
   }
 
-  const { approved } = await read(
-    server(ctx.from.id).bot.login.$post({ json: { code, profile: ctx.from } }),
+  const approved = await ctx.callServer((server) =>
+    server.approveSignIn({ code, profile: ctx.from }),
   );
 
   await ctx.editMessageText(approved ? m.login_confirmed() : m.login_expired());
@@ -221,12 +207,12 @@ feature.command("start", async (ctx, next) => {
 
 feature.command("start", async (ctx) => {
   resetPrompts(ctx);
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (account) {
-    await ctx.reply(await buildMenuMessage(account), {
+    await ctx.reply(await buildMenuMessage(ctx, account), {
       parse_mode: "HTML",
-      reply_markup: buildMenuKeyboard(),
+      reply_markup: buildMenuKeyboard(ctx.links.calendar),
     });
 
     return;
@@ -246,7 +232,7 @@ feature.command("update", async (ctx) => {
 
 feature.callbackQuery(menuCallback.filter(), async (ctx) => {
   resetPrompts(ctx);
-  const account = await findAccount(ctx.from.id);
+  const account = await findAccount(ctx);
 
   if (!account) {
     await ctx.answerCallbackQuery(m.not_registered_short());
@@ -254,9 +240,9 @@ feature.callbackQuery(menuCallback.filter(), async (ctx) => {
     return;
   }
 
-  await ctx.editMessageText(await buildMenuMessage(account), {
+  await ctx.editMessageText(await buildMenuMessage(ctx, account), {
     parse_mode: "HTML",
-    reply_markup: buildMenuKeyboard(),
+    reply_markup: buildMenuKeyboard(ctx.links.calendar),
   });
   await ctx.answerCallbackQuery();
 });
@@ -305,12 +291,12 @@ feature.on("message:text", async (ctx, next) => {
     return next();
   }
 
-  const account = await registerAccount(ctx.from);
+  const account = await registerAccount(ctx);
 
   try {
-    await read(server(ctx.from.id).moodle.$put({ json: { url: ctx.message.text.trim() } }));
+    await ctx.callServer((server) => server.connectMoodle({ url: ctx.message.text }));
   } catch (error) {
-    if (!isUserFacing(error)) {
+    if (!(error instanceof MoodleError)) {
       throw error;
     }
     await ctx.reply(m.calendar_url_invalid());
@@ -319,10 +305,10 @@ feature.on("message:text", async (ctx, next) => {
   }
 
   ctx.session.awaitingMoodleCalendarUrl = false;
-  const menu = await buildMenuMessage({ ...account, moodleConnected: true });
+  const menu = await buildMenuMessage(ctx, { ...account, moodleConnected: true });
   await ctx.reply(`${m.calendar_url_saved()}\n\n${menu}`, {
     parse_mode: "HTML",
-    reply_markup: buildMenuKeyboard(),
+    reply_markup: buildMenuKeyboard(ctx.links.calendar),
   });
 });
 

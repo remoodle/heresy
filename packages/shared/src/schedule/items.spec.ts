@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import { defaultCourseFilter, defaultFilters, filterSchedule } from "./items";
-import type { ScheduleItem } from "./items";
+import { defaultCourseFilter, defaultFilters, filterSchedule } from "./items.ts";
+import type { CalendarFilter, CourseFilter, ScheduleItem } from "@heresy/contracts/schedule";
 
 const lecture: ScheduleItem = {
   id: "lecture",
@@ -21,17 +21,20 @@ const practice: ScheduleItem = {
   lessonType: "Practical classes",
 };
 
+const withCourse = (filter: CourseFilter): CalendarFilter => ({
+  ...defaultFilters(),
+  courses: { [lecture.courseName]: filter },
+});
+
 describe("filterSchedule", () => {
   test("filters lectures independently", () => {
-    const filters = defaultFilters();
-    filters.courses[lecture.courseName] = { ...defaultCourseFilter(), lecture: false };
+    const filters = withCourse({ ...defaultCourseFilter(), lecture: false });
 
     expect(filterSchedule([lecture, practice], filters)).toEqual([practice]);
   });
 
   test("filters practical classes independently", () => {
-    const filters = defaultFilters();
-    filters.courses[lecture.courseName] = { ...defaultCourseFilter(), practice: false };
+    const filters = withCourse({ ...defaultCourseFilter(), practice: false });
 
     expect(filterSchedule([lecture, practice], filters)).toEqual([lecture]);
   });
@@ -39,12 +42,11 @@ describe("filterSchedule", () => {
   test("applies event type and format filters to one course only", () => {
     const otherLecture = { ...lecture, id: "other", courseName: "Fault tolerance" };
     const onlinePractice = { ...practice, id: "online", isOnline: true };
-    const filters = defaultFilters();
-    filters.courses[lecture.courseName] = {
+    const filters = withCourse({
       ...defaultCourseFilter(),
       lecture: false,
       online: false,
-    };
+    });
 
     expect(filterSchedule([lecture, practice, onlinePractice, otherLecture], filters)).toEqual([
       practice,
@@ -53,12 +55,11 @@ describe("filterSchedule", () => {
   });
 
   test("disables a whole course without losing its detailed filters", () => {
-    const filters = defaultFilters();
-    filters.courses[lecture.courseName] = {
+    const filters = withCourse({
       ...defaultCourseFilter(),
       enabled: false,
       practice: false,
-    };
+    });
 
     expect(filterSchedule([lecture, practice], filters)).toEqual([]);
     expect(filters.courses[lecture.courseName]?.practice).toBe(false);

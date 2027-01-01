@@ -1,31 +1,31 @@
+import { MyDuConnect, MyDuPeriod } from "@heresy/contracts/my-du";
 import { createServerFn } from "@tanstack/react-start";
-import { myDuConnectSchema, myDuPeriodSchema } from "@heresy/shared/my-du/period";
-import { readApi } from "./remoodle-api.server";
 import { sessionMiddleware } from "./session-middleware";
+import { validate } from "./validate";
 
 export const getMyDuSchedule = createServerFn({ method: "GET" })
   .middleware([sessionMiddleware])
-  .handler(({ context }) => readApi(context.api["my-du"].$get()));
+  .handler(({ context }) => context.call((server) => server.getSchedule()));
 
 /** Returns the Microsoft sign-in link whose final address the user pastes into `connectMyDu`. */
 export const startMyDuSignIn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
-  .handler(({ context }) => readApi(context.api["my-du"].start.$post()));
+  .handler(({ context }) => context.call((server) => server.startMyDuSignIn()));
 
 export const connectMyDu = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
-  .validator(myDuConnectSchema)
-  .handler(({ context, data }) => readApi(context.api["my-du"].connect.$post({ json: data })));
+  .validator(validate(MyDuConnect))
+  .handler(({ context, data }) => context.call((server) => server.connectMyDu(data)));
 
 export const changeMyDuPeriod = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
-  .validator(myDuPeriodSchema)
-  .handler(({ context, data }) => readApi(context.api["my-du"].period.$put({ json: data })));
+  .validator(validate(MyDuPeriod))
+  .handler(({ context, data }) => context.call((server) => server.changeMyDuPeriod(data)));
 
 export const syncMyDu = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
-  .handler(({ context }) => readApi(context.api["my-du"].sync.$post()));
+  .handler(({ context }) => context.call((server) => server.syncMyDu()));
 
 export const disconnectMyDu = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
-  .handler(({ context }) => readApi(context.api["my-du"].$delete()));
+  .handler(({ context }) => context.call((server) => server.disconnectMyDu()));

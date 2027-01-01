@@ -1,4 +1,4 @@
-import type { ScheduleItem } from "../schedule/items";
+import type { ScheduleItem } from "@heresy/contracts/schedule";
 
 export const sampleItems: Array<ScheduleItem> = [
   {

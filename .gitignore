@@ -23,3 +23,6 @@ data/
 AGENTS.override.md
 
 .github/scripts/schedule-parser/vendor/*
+
+# read-only reference checkouts (Effect, t3code), fetched by `vp run sync:repos`
+/.repos/

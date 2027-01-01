@@ -4,7 +4,7 @@ import {
   buildNextWeekScheduleMessage,
   buildWeeklyScheduleMessage,
   classifyScheduleItem,
-} from "./schedule";
+} from "./schedule.ts";
 import { weeklyItems } from "@heresy/shared/fixtures/schedule";
 
 describe("weekly schedule views", () => {

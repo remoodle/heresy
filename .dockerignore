@@ -1,0 +1,7 @@
+.git
+.repos
+**/node_modules
+**/dist
+**/.wrangler
+**/.env
+**/*.db*

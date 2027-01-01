@@ -54,6 +54,19 @@ Before editing files for a substantial task:
 
 <!--VITE PLUS START-->
 
+## Effect (server, bot and contracts)
+
+- The backend uses Effect v4, which differs from what you may remember of v3. Run `vp run sync:repos` once, then look things up in `.repos/effect` (the installed version; start at `LLMS.md`) and see `.repos/t3code/apps/server` for how a server is put together. Both are read-only and never imported.
+- Import modules whole from their subpath: `import * as Effect from "effect/Effect"`.
+- A service module holds, in order, its errors, its `Context.Service` class with the interface inline, a private `make`, and `layer`. Consumers import it whole: `import * as Users from "./persistence/Users.ts"`.
+- Layers meet in `src/server.ts` and run in `src/bin.ts` only. Read the environment only in `src/config.ts`.
+- Expected failures are `Schema.TaggedError`s. Those in `packages/contracts` have a `message` for the user; everything else reaches clients as `ServerFailure`.
+- Change a call in `packages/contracts` first: the server, the bot and the calendar are all typed from it.
+- Background work belongs in `src/jobs.ts`: `ClusterCron` to run on a schedule, a `Workflow` for what must survive a restart.
+- Never log secrets, tokens, URLs with credentials, or message contents.
+- Node runs the source directly, so relative imports end in `.ts` and only erasable syntax works.
+- Test with `it.effect` from `@effect/vitest`.
+
 # Using Vite+, the Unified Toolchain for the Web
 
 This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, but it invokes Vite through `vp dev` and `vp build`.

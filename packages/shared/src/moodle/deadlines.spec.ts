@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { moodleToDeadlineEvents } from "./deadlines";
-import type { MoodleEvent } from "./events";
+import { moodleToDeadlineEvents } from "./deadlines.ts";
+import type { MoodleEvent } from "@heresy/contracts/moodle";
 
 const deadline: MoodleEvent = {
   id: "moodle-232745@lms.astanait.edu.kz",

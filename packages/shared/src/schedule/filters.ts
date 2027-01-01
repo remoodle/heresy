@@ -1,26 +1,11 @@
-import { z } from "zod";
-import type { ScheduleItem } from "./items";
+import type {
+  CourseScheduleFilters,
+  ScheduleFilters,
+  ScheduleItem,
+} from "@heresy/contracts/schedule";
 
 // The bot's per-user class filters, stored on the user row. The calendar's iCal
-// subscriptions use `ScheduleFilter` from ./items instead.
-const courseScheduleFiltersSchema = z.object({
-  lecture: z.boolean(),
-  practice: z.boolean(),
-  online: z.boolean(),
-  offline: z.boolean(),
-});
-
-export const scheduleFiltersSchema = z.object({
-  eventTypes: z.object({ lecture: z.boolean(), practice: z.boolean(), learn: z.boolean() }),
-  eventFormats: z.object({ online: z.boolean(), offline: z.boolean() }),
-  courses: z.record(z.string().max(500), courseScheduleFiltersSchema).optional(),
-  combineAdjacentPairs: z.boolean().optional(),
-});
-
-export type ScheduleFilters = z.infer<typeof scheduleFiltersSchema>;
-
-export type CourseScheduleFilters = z.infer<typeof courseScheduleFiltersSchema>;
-
+// subscriptions use `CalendarFilter` from ./items instead.
 export const DEFAULT_COURSE_SCHEDULE_FILTERS: CourseScheduleFilters = {
   lecture: true,
   practice: true,
@@ -53,9 +38,9 @@ export function normalizeScheduleFilters(
 }
 
 export function applyScheduleFilters<T extends ScheduleItem>(
-  items: Array<T>,
+  items: ReadonlyArray<T>,
   filters: ScheduleFilters,
-  excludedCourses: Array<string>,
+  excludedCourses: ReadonlyArray<string>,
 ): Array<T> {
   return items.filter((item) => {
     if (excludedCourses.includes(item.courseName)) {

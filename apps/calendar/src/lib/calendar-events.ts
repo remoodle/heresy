@@ -1,6 +1,6 @@
 import { Temporal } from "temporal-polyfill";
-import type { MoodleEvent } from "@heresy/shared/moodle/events";
-import type { ScheduleItem } from "@heresy/shared/schedule/items";
+import type { MoodleEvent } from "@heresy/contracts/moodle";
+import type { ScheduleItem } from "@heresy/contracts/schedule";
 
 export type EventKind = "lecture" | "online" | "practice" | "assignment" | "quiz" | "attendance";
 
@@ -27,7 +27,7 @@ function wallClock(value: string) {
   return Temporal.PlainDateTime.from(value.replace(" ", "T"));
 }
 
-export function scheduleEvents(items: Array<ScheduleItem>): Array<CalendarEvent> {
+export function scheduleEvents(items: ReadonlyArray<ScheduleItem>): Array<CalendarEvent> {
   return items.map((item) => ({
     id: `my-du-${item.id}`,
     kind: item.type === "lecture" ? "lecture" : item.isOnline ? "online" : "practice",
@@ -47,7 +47,7 @@ const moodleKindToEventKind = {
   attendance: "attendance",
 } as const satisfies Record<MoodleEvent["kind"], EventKind>;
 
-export function moodleEvents(events: Array<MoodleEvent>): Array<CalendarEvent> {
+export function moodleEvents(events: ReadonlyArray<MoodleEvent>): Array<CalendarEvent> {
   return events.map((event) => {
     // A deadline has no duration; an invisible sliver in the time grid helps nobody.
     const point = !event.allDay && event.start === event.end;
