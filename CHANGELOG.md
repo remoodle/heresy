@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/remoodle/heresy/compare/remoodle-v2.0.4...remoodle-v3.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **server:** clients call /api/rpc instead of the REST routes. The worker service, SERVICE_NAME and the HATCHET_* variables are removed; the server needs TELEGRAM_BOT_URL, and the bot listens on BOT_PORT.
+
+### Code Refactoring
+
+* **server:** rebuild the backend on Effect v4 and Effect RPC ([#595](https://github.com/remoodle/heresy/issues/595)) ([b45141c](https://github.com/remoodle/heresy/commit/b45141c9d517778ad7cedc29b662d582a1c3c7ef))
+
 ## [2.0.4](https://github.com/remoodle/heresy/compare/remoodle-v2.0.3...remoodle-v2.0.4) (2026-12-20)
 
 
